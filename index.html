@@ -94,12 +94,17 @@
   <div id="diceResult">SISTEMA_PRONTO...</div>
 </section>
 
-<div id="ctxModal" class="modal" hidden><div class="modal-content" id="modalBody"></div></div>
+<div id="ctxModal" class="modal" hidden>
+  <div class="modal-content">
+    <button class="cmd-btn ghost modal-close" id="closeCtxModal" aria-label="Fechar">✕ FECHAR</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
 <div id="readModal" class="modal" hidden>
   <div class="modal-content">
+    <button class="cmd-btn ghost modal-close" id="closeReadModal" aria-label="Fechar">✕ FECHAR</button>
     <h2 id="readTitle"></h2>
     <div id="readFullText"></div>
-    <button class="cmd-btn" id="closeReadModal">FECHAR</button>
   </div>
 </div>
 <div id="loginModal" class="modal" hidden>
