@@ -1,122 +1,89 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ZEUS</title>
-    <link rel="stylesheet" href="styles1.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROJETO ZEUS — Diário de Bordo</title>
+<meta name="description" content="Diário de bordo do Projeto Zeus: crônicas da Cidade Cinza, personagens e figuras do universo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Jura:wght@500;600;700&family=Nunito:wght@700;800;900&family=Rajdhani:wght@500;600;700&family=Saira+Stencil+One&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles1.css">
 </head>
 <body>
+<div class="scanlines" aria-hidden="true"></div>
+<button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">MENU</button>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-header">ZEUS</div>
+  <nav class="sidebar-links" id="navLinks">
+    <button data-cat="cronica">CRÔNICAS</button>
+    <button data-cat="personagens">PERSONAGENS</button>
+    <button data-cat="projeto_zeus">PROJETO ZEUS</button>
+    <button data-cat="figuras">FIGURAS NOTÁVEIS</button>
+    <button data-cat="resistencia">RESISTÊNCIA</button>
+  </nav>
+  <hr>
+  <div class="radio-station">
+    <div class="neon-label">[ RÁDIO_FREQUÊNCIA ]</div>
+    <select id="radioSelector" class="cmd-btn" aria-label="Estação de rádio">
+      <option value="">SINTONIZAR...</option>
+      <option value="OFF">DESLIGAR_SINAL</option>
+      <option value="PL1">FREQUÊNCIA_NOIR</option>
+      <option value="PL2">SINAL_SOBREVIVENTE</option>
+      <option value="PL3">RUÍDO_DE_FUNDO</option>
+      <option value="PL4">COMBATE_INDUSTRIAL</option>
+    </select>
+    <div id="yt-player"></div>
+    <div id="radioStatus">SINAL_ESTÁVEL: OFF</div>
+  </div>
+  <button class="menu-item" id="diceToggleBtn">🎲 DADOS: ON/OFF</button>
+  <hr>
+  <button class="menu-item locked" id="accessBtn">[ ACESSO_RESTRITO ]</button>
+  <div id="authState" class="auth-state">VISITANTE — SOMENTE LEITURA</div>
+</aside>
 
-<div class="ruido-estatico"></div>
-<div id="dnaOverlay"></div>
+<header class="topbar">
+  <h1 id="displayTitle">CRÔNICAS</h1>
+  <button class="add-trigger admin-only" id="addTrigger" title="Adicionar registro" hidden>[ + ]</button>
+</header>
 
-<!-- BOTÃO MENU -->
-<button class="menu-toggle">MENU</button>
+<main id="mainFeed">
+  <section class="carousel-vertical" id="chronicleFeed"><p class="empty-note">Carregando registros do arquivo…</p></section>
+  <section class="character-grid" id="charFeed" hidden></section>
+  <p class="empty-note" id="emptyNote" hidden>Nenhum registro público nesta seção.</p>
+</main>
 
-<!-- SIDEBAR -->
-<div class="sidebar" id="sidebar">
-    <div class="sidebar-header">ZEUS</div>
+<section id="diceConsole" hidden>
+  <div class="neon-label">[ PROBABILIDADE ]</div>
+  <div class="dice-row">
+    <input type="number" id="dicePool" value="1" min="1" max="10" aria-label="Quantidade de dados d10">
+    <button class="cmd-btn" id="rollDiceBtn">LANÇAR d10</button>
+  </div>
+  <div id="diceResult">SISTEMA_PRONTO...</div>
+</section>
 
-    <div class="sidebar-links">
-        <div data-cat="cronica"> CRÔNICAS</div>
-        <div data-cat="personagens"> PERSONAGENS</div>
-        <div data-cat="projeto_zeus"> PROJETO ZEUS</div>
-        <div data-cat="figuras"> FIGURAS NOTÁVEIS</div>
-        <div data-cat="resistencia"> RESISTÊNCIA</div>
-
-        <hr style="border-color:#222; margin:20px 0;">
-
-        <!-- RÁDIO -->
-        <div class="radio-station">
-            <div class="neon-label" style="font-size:0.6rem;">[ RÁDIO_FREQUÊNCIA ]</div>
-
-            <select id="radioSelector" class="cmd-btn" style="font-size:0.7rem; width:100%;">
-                <option value="">SINTONIZAR...</option>
-                <option value="OFF">DESLIGAR_SINAL</option>
-                <option value="PL1">FREQUÊNCIA_NOIR</option>
-                <option value="PL2">SINAL_SOBREVIVENTE</option>
-                <option value="PL3">RUÍDO_DE_FUNDO</option>
-                <option value="PL4">COMBATE_INDUSTRIAL</option>
-            </select>
-
-            <div id="yt-player" style="width:1px; height:1px; visibility:hidden;"></div>
-
-            <div id="radioStatus"
-                 style="font-size:0.5rem; color:#800000; margin-top:5px; letter-spacing:2px;">
-                SINAL_ESTÁVEL: OFF
-            </div>
-        </div>
-
-        <div class="menu-item" id="diceToggleBtn">
-            <span style="cursor:pointer; font-size:0.9rem;">🎲 DADOS: ON/OFF</span>
-        </div>
-
-        <hr style="border-color:#222; margin:20px 0;">
-
-        <div class="menu-item locked">
-            [ ACESSO_RESTRITO ]
-        </div>
-    </div>
+<div id="ctxModal" class="modal" hidden><div class="modal-content" id="modalBody"></div></div>
+<div id="readModal" class="modal" hidden>
+  <div class="modal-content">
+    <h2 id="readTitle"></h2>
+    <div id="readFullText"></div>
+    <button class="cmd-btn" id="closeReadModal">FECHAR</button>
+  </div>
+</div>
+<div id="loginModal" class="modal" hidden>
+  <div class="modal-content">
+    <h2>[ ACESSO_RESTRITO ]</h2>
+    <p class="login-note">Edição liberada somente para a conta autorizada do arquivo.</p>
+    <input type="email" id="loginEmail" placeholder="E-MAIL" autocomplete="username">
+    <input type="password" id="loginPass" placeholder="SENHA" autocomplete="current-password">
+    <button class="cmd-btn" id="loginBtn">ENTRAR</button>
+    <button class="cmd-btn ghost" id="logoutBtn" hidden>SAIR</button>
+    <p class="login-error" id="loginError"></p>
+    <button class="cmd-btn ghost" id="closeLogin">FECHAR</button>
+  </div>
 </div>
 
-<!-- HEADER -->
-<div style="text-align:center; padding:15px; border-bottom:1px solid #1a1a1a;">
-    <h3 class="shimmer-text" id="displayTitle"
-        style="font-size:1.5rem; letter-spacing:5px;">
-        CRÔNICA
-    </h3>
-
-    <span class="add-trigger" title="Adicionar Registro">[ + ]</span>
-</div>
-
-<!-- FEEDS -->
-<div id="mainFeed">
-    <div class="carousel-vertical" id="chronicleFeed"></div>
-    <div class="character-grid" id="charFeed" style="display:none;"></div>
-</div>
-
-<!-- DADO -->
-<div id="diceConsole" style="display:none;">
-    <div class="neon-label" style="font-size:0.6rem;">[ PROBABILIDADE_3D ]</div>
-
-    <div class="dice-scene">
-        <div class="cube" id="cube">
-            <div class="cube__face cube__face--1">10</div>
-            <div class="cube__face cube__face--2">1</div>
-            <div class="cube__face cube__face--3">7</div>
-            <div class="cube__face cube__face--4">8</div>
-            <div class="cube__face cube__face--5">9</div>
-            <div class="cube__face cube__face--6">2</div>
-        </div>
-    </div>
-
-    <div style="display:flex; gap:5px; margin-bottom:10px;">
-        <input type="number" id="dicePool" value="1" min="1" max="10">
-        <button class="cmd-btn" id="rollDiceBtn">LANÇAR</button>
-    </div>
-
-    <div id="diceResult"
-         style="font-size:0.7rem; min-height:40px; border:1px dashed #333;">
-        SISTEMA_PRONTO...
-    </div>
-</div>
-
-<!-- MODAIS -->
-<div id="ctxModal" class="modal">
-    <div class="modal-content" id="modalBody"></div>
-</div>
-
-<div id="readModal" class="modal">
-    <div class="modal-content">
-        <h2 id="readTitle" class="shimmer-text"></h2>
-        <div id="readFullText"></div>
-        <button class="cmd-btn" id="closeReadModal">FECHAR</button>
-    </div>
-</div>
-
-<!-- SCRIPT -->
-<script type="module" src="script1.js"></script>
-
+<script src="dados-fallback.js"></script>
+<script src="script1.js"></script>
 </body>
 </html>
