@@ -13,16 +13,15 @@ window.ZEUS_LORE_CHAPTERS = [
    "A sociedade acreditou. Acreditou porque precisava acreditar. Famílias inscreveram parentes, voluntários se apresentaram, e quem questionava o projeto era tratado como inimigo da cura. Não havia um rosto único para essa promessa: havia o governo, a alta cúpula que governava a Cidade Cinza, repetindo a palavra esperança até ela virar escudo.",
    "Na prática, o governo aproveitou esse fio de esperança e montou, por baixo dele, um massacre. As instalações subterrâneas do Setor 7 tornaram-se um moedor de carne industrial. Milhares de despossuídos, favelados da Baixa Luz e cobaias aliciadas pela promessa de voltar a pensar com a própria cabeça — ou por rações sintéticas vitalícias para as famílias que ficavam — foram canalizados para os tanques de imersão. Poucos resistiram ao choque do soro biossintético e à reconfiguração neurológica. Os poucos que emergiram dos tanques não eram mais homens. Eram armas de contenção tática.",
    "Quando imagens vazadas do laboratório — corpos dilacerados por rejeição tecidual e cobaias em convulsão com os olhos queimados por sobrecarga neural — chegaram aos canais piratas da resistência, o caos irrompeu nas ruas periféricas. A resistência não nasceu naquele dia: já lutava havia anos contra o governo e contra a subexistência imposta pela alta cúpula, a ração medida, o feed anestésico, a vida administrada como permissão. Mas nem ela conseguiu, sozinha, furar a esperança de quem ainda esperava a cura. O pavor de que o Estado batesse à porta dos próximos da lista fez o resto.",
-   "A reação do Governo foi imediata e teatral. Em uma transmissão em rede nacional, o porta-voz do Conselho declarou: \"O Projeto Zeus foi oficialmente cancelado. Todas as instalações foram desativadas e as pesquisas, destruídas.\"",
+   "A reação do governo foi imediata e teatral. Em uma transmissão em rede nacional, o porta-voz do Conselho declarou: \"O Projeto Zeus foi oficialmente cancelado. Todas as instalações foram desativadas e as pesquisas, destruídas.\"",
    "Arquivos foram deletados dos servidores centrais. Cientistas receberam novas identidades — ou sepulturas sem nome em aterros industriais. As portas de aço do Setor 7 foram soldadas por fora.",
    "Fim da história.",
    "Nas ruas, o fim teve cheiro de ração cortada e posto de despertar fechando as portas com fila do lado de fora. Famílias que tinham inscrito parentes na promessa de despertar da paralisia mental passaram a receber apenas um protocolo, um carimbo e a recomendação de não procurar os canais piratas. Quem procurou, encontrou a resistência — antiga, cansada e acostumada a enterrar gente sem nome — repetindo a mesma pergunta em cada beco da Baixa Luz: se o projeto tinha acabado, por que os desaparecimentos não tinham?",
    "Pelo menos, era isso que a propaganda corporativa repetia nos visores neon da cidade. A verdade era outra, e mais simples: o Projeto Zeus não tinha sido finalizado. Tinha sido escondido.",
    "Seis meses depois do falso cancelamento, o silêncio da infraestrutura foi quebrado. Patrulhas corporativas encontradas amarradas na Periferia Oeste, sensores sísmicos registrando impactos em instalações abandonadas, e blindagens esmagadas por pressão mecânica limpa — sem vestígios de explosivos ou projéteis, e sem um único morto para explicar.",
-   "O EAO — a Unidade de Ações Ocultas, codinome que nunca aparecia em documento assinado — foi acionado na calada da noite. O EAO era o braço que o Estado negava possuir: um esquadrão sem patentes registradas, sem distintivos, sem rostos nos arquivos públicos. Operavam na zona cinzenta onde a lei cedia lugar à conveniência da sobrevivência estatal.",
+   "O EAO — o Esquadrão de Assuntos Ocultos, codinome que nunca aparecia em documento assinado — foi acionado na calada da noite. Não era a Unidade Águia, extinta havia oito anos e enterrada em cerimônia fechada; era o braço atual que o Estado negava possuir: um esquadrão sem patentes registradas, sem distintivos, sem rostos nos arquivos públicos. Operavam na zona cinzenta onde a lei cedia lugar à conveniência da sobrevivência estatal.",
    "A missão oficial: mapear o Complexo Setor 7 e confirmar o encerramento do Projeto Zeus. A missão real era outra. O EAO ainda não sabia a frase que mudaria tudo: o projeto não foi finalizado. Foi escondido."
-  ],
-  "words": 878
+  ]
  },
  {
   "id": "capitulo-i-o-barril-de-po",
@@ -46,8 +45,7 @@ window.ZEUS_LORE_CHAPTERS = [
    "— Obrigado pelo conselho teórico, Doutor — desdenhou Branko, dando um tapa na coronha de sua escopeta de cano duplo semiautomática. — Se a cabeça dele não quebrar, o impacto de 12 gauge derruba o pescoço do mesmo jeito.",
    "— Silêncio na frequência — ordenou Rourke, levantando a mão. — Portas traseiras abrindo em três. Deslocamento em coluna tática. Nyx na ponta, Branko no suporte, Iris no centro, Leon na retaguarda. Vento a favor, chuva cobrindo o ruído dos passos. Mover.",
    "As portas pneumáticas do furgão deslizaram sem ruído. O EAO infiltrou-se na noite fria da Cidade Cinza."
-  ],
-  "words": 893
+  ]
  },
  {
   "id": "capitulo-ii-o-complexo",
@@ -77,8 +75,7 @@ window.ZEUS_LORE_CHAPTERS = [
    "Rourke olhou para os corredores escuros que desciam para os níveis inferiores. Doze metros, dois homens treinados neutralizados sem um tiro, sem um osso quebrado — e deixados vivos para contar.",
    "— Ele não é um homem — murmurou Nyx, ajustando o seletor de tiro para rajada tripla. — É um projétil de carne e osso.",
    "— Projétil não amarra cadarço, Nyx — disse Leon, ainda com a mão no pulso do guarda, contando o ritmo assustado e regular. — Isso aqui foi escolha."
-  ],
-  "words": 664
+  ]
  },
  {
   "id": "capitulo-iii-o-laboratorio-03",
@@ -114,8 +111,7 @@ window.ZEUS_LORE_CHAPTERS = [
    "— Ele parou para proteger civis — disse Nyx. — No meio da fuga.",
    "— Ou parou porque não conseguiu não parar — respondeu Leon.",
    "Rourke não disse nada. Mandou preparar o furgão."
-  ],
-  "words": 916
+  ]
  },
  {
   "id": "capitulo-iv-o-encontro-na-estrada",
@@ -150,8 +146,7 @@ window.ZEUS_LORE_CHAPTERS = [
    "— Mísseis corporativos! — gritou Iris pelo rádio. — A Prometheus localizou o sinal do veículo civil! Eles estão limpando toda a extensão da estrada!",
    "— Posições de cobertura! — Rourke berrou, avançando não contra Vance, mas para o lado dele. — Branko, tira a família daquele carro! Nyx, fogo de supressão nas torres de transmissão se houver observadores!",
    "A chuva de fogo corporativo estava prestes a cair. Rourke ficou ao lado dele."
-  ],
-  "words": 899
+  ]
  },
  {
   "id": "capitulo-v-a-guerra-na-sombra",
@@ -191,8 +186,7 @@ window.ZEUS_LORE_CHAPTERS = [
    "— Agora nós saímos daqui juntos, Comandante.",
    "Vance olhou para Rourke através da névoa de dor que turvava sua visão.",
    "— Não me chama assim. Comandante era o homem de oito anos atrás, e eu ainda não sei quanto dele sobrou. Você comanda o seu esquadrão, Kade. Eu sou apenas o fantasma de uma guerra que vocês ainda não entenderam que estão lutando."
-  ],
-  "words": 1203
+  ]
  },
  {
   "id": "capitulo-vi-a-estrada-para-a-cupula",
@@ -214,8 +208,7 @@ window.ZEUS_LORE_CHAPTERS = [
    "— E o que fazemos quando encontrarmos o Diretor? — perguntou Leon, limpando seus óculos de proteção.",
    "Vance puxou o ferrolho da pistola .45 que recuperara do depósito de armas do furgão — a mesma arma de serviço que usava oito anos atrás.",
    "— Nós encerramos o Projeto Zeus — disse Vance. — Definitivamente."
-  ],
-  "words": 679
+  ]
  },
  {
   "id": "capitulo-vii-o-nucleo-da-verdade",
@@ -243,8 +236,7 @@ window.ZEUS_LORE_CHAPTERS = [
    "Vídeo 1: Gabriel Vance, jovem, assinando a ordem de criação do Projeto Zeus. Vídeo 2: Gabriel Vance, em uniforme de gala, ao lado do Diretor, supervisionando a construção dos tanques de imersão do Setor 7. Vídeo 3: Gabriel Vance, com olhar frio e desprovido de qualquer empatia, autorizando o uso de cobaias civis da Baixa Luz para os primeiros testes do soro.",
    "Oito anos de tanque tinham apagado muita coisa. Não tinham apagado a assinatura.",
    "— Você nunca foi a vítima do Projeto Zeus, Gabriel — disse o Diretor, a voz ressoando pela sala através dos alto-falantes ocultos. — Você foi o autor."
-  ],
-  "words": 713
+  ]
  },
  {
   "id": "capitulo-viii-a-incognita-perpetua",
@@ -291,8 +283,7 @@ window.ZEUS_LORE_CHAPTERS = [
    "Rourke olhou para a chuva caindo no abismo urbano, sentindo o cheiro de ozônio e sangue que ainda pairava no ar.",
    "— Não sei — disse Rourke, travando o fuzil e virando-se para a plataforma de evacuação.",
    "Sair da Cúpula custou quase tanto quanto entrar. Tropas automáticas fecharam os elevadores, Iris derrubou um andar inteiro de sensores para abrir uma rota de serviço, Nyx e Leon seguraram a extração por nove minutos com munição contada e gás vazando por uma fresta que ninguém vedava. Branko desceu dois andares carregando Leon, que torcera o tornozelo, e só o soltou quando o furgão já andava. Ninguém falou de Adão durante a fuga."
-  ],
-  "words": 1052
+  ]
  },
  {
   "id": "interludio-o-registro-do-fantasma",
@@ -301,17 +292,15 @@ window.ZEUS_LORE_CHAPTERS = [
   "paragraphs": [
    "Registro fora de ordem. A narrativa salta dois meses à frente, para depois da queda do Diretor; os capítulos seguintes retomam esse mesmo ponto e seguem a partir dele.",
    "Dois meses depois do Incidente da Cúpula.",
-   "A Cidade Cinza continuava seu ritmo monótono sob a névoa tóxica. O Governo abafara o caso da morte do Diretor, classificando-o como um \"ataque cardíaco resultante de complicações respiratórias\". O Projeto Zeus fora varrido para baixo do tapete dos arquivos mortos.",
+   "A Cidade Cinza continuava seu ritmo monótono sob a névoa tóxica. O governo abafara o caso da morte do Diretor, classificando-o como um \"ataque cardíaco resultante de complicações respiratórias\". O Projeto Zeus fora varrido para baixo do tapete dos arquivos mortos.",
    "O EAO fora reorganizado. Rourke era agora o novo Comandante de Operações, operando das sombras da nova base clandestina no Distrito 12.",
    "Na mesa de Rourke, um terminal criptografado recebeu um arquivo anônimo, enviado através de sete nós de rebote piratas na rede profunda da cidade.",
    "O arquivo continha apenas uma imagem e uma linha de áudio.",
    "A imagem era de uma garotinha na Baixa Luz, sorrindo enquanto segurava um urso de pelúcia novo. Ao fundo da foto, na penumbra de um beco escuro, a silhueta de um homem alto, vestindo uma capa de chuva escura, observava a cena com os braços cruzados.",
    "O áudio tinha apenas quatro segundos. A voz grave, articulada e inconfundível ressoou na sala vazia do comando:",
    "\"A humanidade ainda não acordou, Kade. Mas eu continuo de guarda.\"",
-   "Rourke fechou a pasta, desligou o terminal e ficou olhando a chuva. Não respondeu. Ainda não sabia o que responder.",
-   "• • •"
-  ],
-  "words": 232
+   "Rourke fechou a pasta, desligou o terminal e ficou olhando a chuva. Não respondeu. Ainda não sabia o que responder."
+  ]
  },
  {
   "id": "capitulo-ix-a-voz-da-baixa-luz",
@@ -357,8 +346,7 @@ window.ZEUS_LORE_CHAPTERS = [
    "A voz era da irmã dela.",
    "A Dra. Moryah, psicóloga, cientista, a irmã que conseguira sair da Baixa Luz com uma bolsa e voltara para casa cada vez menos, até parar de voltar. Nos registros oficiais, ela tinha morrido num acidente de transporte seis anos antes — dois anos depois de parar de voltar para casa, quando o projeto já a tinha engolido por dentro e precisou de um túmulo de papel para fechar a conta. Era mentira — e a prova estava girando naquela fita.",
    "Glorya ouviu o fragmento até o fim. Depois ouviu de novo. Na terceira vez, chorou sem fazer barulho, com a mão sobre a boca para não acordar os adolescentes dormindo entre os cabos. Alguém, de dentro, tinha decidido que ela precisava ouvir aquilo. Ela não sabia quem. Não sabia por quê."
-  ],
-  "words": 1274
+  ]
  },
  {
   "id": "capitulo-x-os-mortos-catalogados",
@@ -415,8 +403,7 @@ window.ZEUS_LORE_CHAPTERS = [
    "— Quero os dois. Nessa ordem, se você aguentar. A cidade precisa saber quem você é antes que Helena diga por você.",
    "Adão respirou fundo. O ar saiu em vapor, embora a noite não estivesse tão fria.",
    "— Então pergunta — disse ele. — Mas não edita as partes em que eu pareço monstro. Se for para acordar, que acorde sabendo."
-  ],
-  "words": 1886
+  ]
  },
  {
   "id": "capitulo-xi-o-primeiro-esquadrao",
@@ -469,8 +456,7 @@ window.ZEUS_LORE_CHAPTERS = [
    "— Descer é fácil — disse Leon. — Difícil é tirar quatro corpos dependentes de suporte vital sem matá-los no caminho. E se o condicionamento estiver avançado, eles podem lutar contra o resgate.",
    "Rourke ficou em silêncio por um longo momento. No bolso interno, o mapa de papel dobrado em oito pesava mais que o fuzil.",
    "— A primeira regra — disse ele, enfim. — A missão vem primeiro. O operador vem por último. Mas ninguém fica no tanque."
-  ],
-  "words": 1297
+  ]
  },
  {
   "id": "capitulo-xii-a-confissao-de-adao",
@@ -527,8 +513,7 @@ window.ZEUS_LORE_CHAPTERS = [
    "— Porque eu conheço a mulher — respondeu Glorya. — Não vou explicar mais que isso. Nem para você, nem para o seu arquivo. Se a Prometheus soubesse o que eu sei dela, ela não chegava viva ao fim da semana. Então a gente faz do meu jeito: sem nome, sem registro, sem pergunta.",
    "Rourke sustentou o olhar dela por um momento. Depois assentiu.",
    "— A gente manda uma fita — disse ela. — Como nos tempos em que arquivo tinha peso. E dentro da fita, a única coisa que Helena não consegue falsificar: a nossa infância."
-  ],
-  "words": 1408
+  ]
  },
  {
   "id": "capitulo-xiii-descida-ao-bercario",
@@ -592,8 +577,7 @@ window.ZEUS_LORE_CHAPTERS = [
    "— Gabriel, o tanque Z-01 está pronto. Entre voluntariamente e eu deixo os quatro viverem sob cuidados médicos. Recuse, e a Prometheus recupera todos vocês à força. Inclusive a repórter lá em cima, que está transmitindo de um telhado que o Argus já localizou.",
    "No telhado do Distrito 9, Glorya ouviu a ameaça pelo retorno do drone. O coração dela disparou, mas a mão não tremeu.",
    "— Cidade Cinza — disse ela, olhando direto para a câmera. — Vocês ouviram. Se a transmissão cair, não foi a chuva."
-  ],
-  "words": 1683
+  ]
  },
  {
   "id": "capitulo-xiv-a-cidade-acorda",
@@ -640,7 +624,7 @@ window.ZEUS_LORE_CHAPTERS = [
    "Moradores formavam cordões humanos nas ruas para atrasar patrulhas. Mensageiros corriam com baterias e repetidores. Mães seguravam cartazes com nomes de desaparecidos. Trabalhadores do Distrito 4 desligaram guindastes e bloquearam avenidas com contêineres. A extração foi uma fila de macas, sangue e contas que não fechavam. O suporte vital portátil de Tommy entrou no vermelho ainda no corredor de serviço; Leon, com uma mão pressionando o ferimento de Branko e a outra no monitor, teve que decidir em segundos quem recebia a última bolsa de fluido. Iris desceu do duto arrastando Nyx inconsciente, com o peito enfaixado às pressas e a respiração curta demais. Branko, o gigante que carregava todo mundo, foi carregado por Shadow e Rourke, deixando um rastro escuro pelo chão. Ninguém falava. Não havia fôlego para falar.",
    "Voss avançou sobre Adão no corredor de serviço enquanto as macas passavam. Ombro contra ombro, implante contra implante, sem espaço para técnica bonita. Voss era mais disciplinado. Adão estava sangrando e exausto. Foi Liu, ainda na maca, quem decidiu o duelo com um tiro curto na articulação do ombro reforçado de Voss. O major recuou um passo, avaliou o corredor e as câmeras transmitindo para a cidade inteira, e fez o cálculo que sempre fazia.",
    "— Retirar a presidente — ordenou. — Hoje a gente perde o prédio. Não perde a guerra. Meus homens saem vivos daqui, nem que eu precise carregar um por um.",
-   "Helena foi retirada do Berçário por Voss e os operadores da Prometheus antes que o EAO pudesse prendê-la. Mas ela não conseguiu levar os arquivos, nem os corpos, nem o silêncio.",
+   "Helena foi retirada do Berçário por Voss e os operadores da Prometheus antes que o EAO pudesse prendê-la. Mas ela não conseguiu levar os arquivos completos, nem os corpos, nem o silêncio. O que ninguém percebeu naquela noite — porque ninguém sabia onde procurar — foi o que já não estava no Berçário quando as câmeras começaram a transmitir.",
    "Quando o EAO emergiu do Setor 7 com os quatro resgatados e Moryah, Glorya desceu do telhado e correu para ela — mas parou a dois passos, diante das câmeras piratas, e fez o que a rede tinha ensinado: transformou o abraço em entrevista. Microfone erguido, voz profissional, uma pergunta qualquer sobre o estado dos resgatados. Só quando Iris desligou o retorno e os operadores da resistência fecharam um cordão de capas de chuva ao redor das macas, longe de qualquer lente, é que as duas se abraçaram no meio da chuva. Moryah cheirava a fluido sintético e medo antigo. Glorya cheirava a rua, fumaça e teimosia. Nenhuma câmera registrou. — Quem tem nome não some — sussurrou Moryah.",
    "— Não some — respondeu Glorya, chorando e rindo ao mesmo tempo. — A gente achou o seu.",
    "Naquela noite, pela primeira vez em décadas, os visores da Cúpula mostraram algo que o Conselho não tinha aprovado: os nomes do primeiro esquadrão, vivos, atravessando a Baixa Luz sob chuva ácida, cercados por gente comum que se recusava a sair da frente.",
@@ -656,8 +640,7 @@ window.ZEUS_LORE_CHAPTERS = [
    "O monitor apitou longo. Leon continuou comprimindo por mais dois minutos inteiros, porque médico nenhum para no primeiro silêncio, porque parar era admitir, porque as mãos dele se recusavam a entender o que a cabeça já sabia. Foi Rourke quem, por fim, segurou os ombros dele.",
    "— Leon. Leon. Ele foi.",
    "O furgão seguiu andando. Do outro lado do corredor, Nyx respirou — curta, rouca, viva — e Leon, com o rosto lavado de sangue que não era dele, virou-se para ela e recomeçou a trabalhar sem dizer uma palavra, porque era isso ou desabar sobre o corpo do amigo. A cidade estava acordando lá fora, com visores mostrando nomes vivos atravessando a chuva. Dentro do furgão, entre duas macas, o EAO aprendeu quanto daquele despertar tinha custado: a parede tinha caído, e ninguém ali sabia ainda como se luta sem ela."
-  ],
-  "words": 2327
+  ]
  },
  {
   "id": "capitulo-xv-o-ultimo-arquivo",
@@ -668,6 +651,7 @@ window.ZEUS_LORE_CHAPTERS = [
    "Nos dias seguintes ao resgate, Glorya publicou a investigação em partes, com cuidado que os grandes canais nunca tiveram: nomes dos responsáveis, ordens assinadas, manifestos de carga, certidões falsas e depoimentos autorizados. Não expôs prontuários íntimos dos resgatados. Não transformou dor em espetáculo. Quando um canal da Cúpula tentou chamá-la de terrorista, ela respondeu com documentos. Quando tentaram comprá-la com um estúdio próprio, ela transmitiu a oferta ao vivo.",
    "A Dra. Helena, presidente herdada do Projeto Zeus e cientista chefe da operação, desapareceu dos registros oficiais antes de ser intimada — como já tinha sumido uma vez, depois da ocorrência no Setor 7. Alguns diziam que fugira para uma instalação da Prometheus fora da cidade. Outros, que o Conselho a sacrificara para proteger nomes maiores. Glorya não aceitou nenhuma das versões sem prova.",
    "— Ela vai aparecer — disse numa transmissão curta. — Gente que acredita em evolução forçada sempre volta para conferir se a jaula continua de pé. Quando voltar, a gente pergunta de novo.",
+   "Do Major Darius Voss, ferido no ombro reforçado ao retirar Helena do Berçário, também não houve confirmação pública: nenhum corpo, nenhuma prisão, nenhum registro de baixa. Para a cidade, desaparecera com ela. Para o EAO, a conta continuava aberta.",
    "O primeiro esquadrão foi levado para uma clínica clandestina da resistência no Distrito 12, depois transferido para um hospital público sob proteção de moradores, jornalistas independentes e, para surpresa de todos, de um destacamento do EAO que já não obedecia ao Conselho.",
    "Antes da recuperação, houve a conversa que a batalha não tinha permitido.",
    "Tommy pediu para ver Adão numa sala sem câmera, com a porta aberta e Liu do lado de fora, por escolha dele. Estava magro demais para a cadeira, com fios de monitoramento saindo da gola da camisa e as mãos tremendo quando tentava segurar o copo de água.",
@@ -700,19 +684,18 @@ window.ZEUS_LORE_CHAPTERS = [
    "— Eu não peço que me chamem de herói — disse ele, diante das câmeras. — Herói é palavra fácil demais para quem assinou o que eu assinei. Também não aceito ser o monstro que o Conselho usa para assustar a cidade e continuar o programa com outro nome. Eu sou responsável. E estou aqui.",
    "A audiência não terminou em aplauso. Terminou em silêncio, perguntas e uma lista de nomes de vítimas lida por Glorya até a voz falhar.",
    "Foi o começo de um processo longo: comissões de verdade, reparações para famílias da Baixa Luz, abertura parcial dos arquivos do Setor 7, proibição pública de testes de evolução forçada e uma disputa feroz sobre o que fazer com a tecnologia do soro. Leon defendeu que o conhecimento médico deveria ser usado para tratar os resgatados e vítimas de rejeição, nunca para criar soldados. DJ e Iris destruíram os protocolos de condicionamento diante de testemunhas. Moryah entregou as chaves dos registros que ainda guardava.",
-   "O Projeto Zeus foi encerrado de verdade não com uma transmissão teatral, mas com inventário, assinatura, câmera ligada e gente comum conferindo cada tanque vazio.",
+   "O programa oficial do Projeto Zeus foi encerrado de verdade não com uma transmissão teatral, mas com inventário, assinaturas, câmera ligada e gente comum conferindo cada tanque vazio. Foi uma vitória real. Também foi incompleta. Helena desaparecera levando consigo, fora de qualquer inventário, os relatórios essenciais do projeto e uma amostra do sangue do Z-01 — a alma do Projeto Zeus, guardada em papel e frasco. Nenhuma comissão registra o que nunca foi declarado; nenhum tanque vazio prova que nada tenha escapado. Enquanto a cidade conferia o que restara no Setor 7, a base silenciosa de uma estrutura clandestina já estava fora do alcance das câmeras.",
    "Os feeds continuavam acesos. A chuva continuava ácida. A Prometheus continuava rica. Mas nas ruas baixas, crianças começaram a aprender os nomes Tommy, Liu, DJ e Shadow — e o do quinto, Vance.",
-   "Na véspera do encerramento da série, Glorya recebeu uma última entrega anônima: a lista do que o Conselho ainda escondia. Sem assinatura, sem canal de volta, pelo mesmo caminho limpo demais de sempre. Ela guardou a lista e decidiu não publicar tudo de uma vez. A resistência continuava de pé nas ruas. E, em algum lugar dentro da corporação, uma mão que ela não conhecia continuava trabalhando.",
+   "Na véspera da última transmissão, Glorya recebeu uma última entrega anônima: a lista do que o Conselho ainda escondia. Sem assinatura, sem canal de volta, pelo mesmo caminho limpo demais de sempre. Ela guardou a lista e decidiu não publicar tudo de uma vez. A resistência continuava de pé nas ruas. E, em algum lugar dentro da corporação, uma mão que ela não conhecia continuava trabalhando.",
    "Glorya encerrou a série de reportagens com uma transmissão simples, sem trilha, sem efeito.",
    "— Eu comecei perguntando quem matou o Diretor — disse ela. — Descobri que a pergunta maior era quem continuou o trabalho dele depois do enterro. O Projeto Zeus acabou porque pessoas com nome se recusaram a continuar sendo número. Se a cidade vai acordar de verdade, não é um homem caindo de um prédio que decide. É cada um de nós, todo dia, escolhendo não dormir de novo.",
    "Ela desligou a câmera.",
    "Atrás dela, fora de foco, Moryah ria de alguma coisa que Liu tinha dito."
-  ],
-  "words": 1965
+  ]
  },
  {
   "id": "epilogo-final-a-guarda",
-  "title": "Epílogo Final — A Guarda",
+  "title": "Epílogo final — A Guarda",
   "subtitle": "",
   "paragraphs": [
    "Um ano depois da descida ao Berçário, a garotinha da estrada já não era tão pequena.",
@@ -731,13 +714,11 @@ window.ZEUS_LORE_CHAPTERS = [
    "A incógnita continuava viva.",
    "Mas agora ela tinha nome, história e testemunhas.",
    "E a cidade, pela primeira vez em muito tempo, também.",
-   "• • •",
    "Em algum lugar, abaixo das camadas onde a luz chega e o barulho da cidade incomoda, uma mesa bagunçada e um computador antigo esperavam no escuro. Papéis, frascos vazios, um copo esquecido. Mãos teclavam um relatório, devagar, com a precisão de quem nunca teve pressa de ser descoberto.",
    "Projeto Zeus.",
    "O soro foi um sucesso.",
    "Iniciando fase 2.",
    "Responsável — Helena K."
-  ],
-  "words": 486
+  ]
  }
 ];
