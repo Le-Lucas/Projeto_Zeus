@@ -49,3 +49,7 @@ Subir o conteúdo desta pasta para a raiz do repositório `Le-Lucas/Projeto_Zeus
 - **Direto da pasta:** extraia o zip e abra `site/index.html` com dois cliques. Funciona sem servidor: as 22 crônicas e os cards vêm dos registros embutidos em `dados-fallback.js`.
 - **Publicado:** suba o conteúdo de `site/` (incluindo `dados-fallback.js` e `assets/`) para a raiz do repositório. Com internet, o Firestore substitui os dados embutidos pelos registros atuais; se o banco falhar, o conteúdo embutido continua aparecendo.
 - **Editar:** só com login da conta autorizada pelo `[ ACESSO_RESTRITO ]` no site publicado. Visitante só lê. Para testar a criação de personagem sem tocar no banco: `index.html?teste-local=1`.
+
+## Leitura completa da lore e ouvir capítulo (2026-12-15)
+
+Na seção Crônicas, o índice do Livro I abre cada capítulo completo (prólogo, capítulos I–XV, interlúdio e epílogo final) a partir de `lore-capitulos.js`, gerado da lore expandida revisada sem alterar o texto. O botão "Ouvir capítulo" usa a síntese de voz do navegador (`speechSynthesis`, pt-BR), com pausar/continuar, parar, velocidade ajustável e destaque do parágrafo sendo lido — sem baixar arquivo e sem serviço externo; a voz é a do aparelho do leitor. Os registros da mesa continuam abaixo do índice, editáveis só com login, e os cards seguem sem spoilers como porta de entrada.
