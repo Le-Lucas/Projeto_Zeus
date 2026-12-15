@@ -68,6 +68,15 @@
           <option value="1.3">1,3×</option>
         </select>
       </label>
+      <label class="voice-rate">Voz
+        <select id="voiceSelect" aria-label="Voz da narração">
+          <option value="">Automática (melhor do aparelho)</option>
+        </select>
+      </label>
+      <label class="voice-ambience"><input type="checkbox" id="ambienceToggle" checked> Ambiente: chuva e estática</label>
+      <label class="voice-rate">Volume do ambiente
+        <input type="range" id="ambienceVolume" min="0" max="100" value="35" aria-label="Volume do ambiente sonoro">
+      </label>
     </div>
     <div class="reader-status" id="voiceStatus" role="status"></div>
   </div>

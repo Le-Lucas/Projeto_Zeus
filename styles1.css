@@ -96,7 +96,10 @@ input,textarea,select{background:#0d0707;color:var(--ink);border:1px solid #5a11
 .reader-toolbar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 14px;background:rgba(10,5,5,.96);border-bottom:1px solid #5a1118}
 .reader-voice{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .voice-rate{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:15px}
-.voice-rate select{width:auto;margin:0;padding:9px}
+.voice-rate select{width:auto;max-width:230px;margin:0;padding:9px}
+.voice-rate input[type=range]{width:96px;accent-color:#ff2233}
+.voice-ambience{display:flex;gap:7px;align-items:center;color:var(--muted);font-size:15px;cursor:pointer}
+.voice-ambience input{width:18px;height:18px;accent-color:#ff2233;margin:0}
 .reader-status{color:#ffb3b9;font-size:15px;letter-spacing:.06em}
 .reader-body{max-width:720px;margin:auto;padding:34px 22px 70px}
 .reader-kicker{color:#ff4654;letter-spacing:.2em;font-size:13px;text-align:center}
