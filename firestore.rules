@@ -1,0 +1,45 @@
+rules_version = '2';
+
+// Projeto Zeus — Diário de Bordo / Vitrine
+// Projeto Firebase: projeto-zeus-a2f3e
+//
+// ANTES DE PUBLICAR NO CONSOLE: troque o e-mail abaixo pelo e-mail exato do
+// usuário editor criado em Authentication > Users. Sem essa troca, ninguém
+// consegue editar (a leitura pública continua funcionando).
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function editor() {
+      return request.auth != null
+        && request.auth.token.email == "SEU-EMAIL-EDITOR-AQUI";
+    }
+
+    // Validação básica do documento único do diário: só as cinco listas
+    // conhecidas, todas listas, com tetos generosos contra lixo/spam e
+    // proteção contra apagar as crônicas inteiras numa escrita só.
+    // A validação campo a campo de cada registro fica no site (formulário);
+    // ela só vira regra completa quando migrarmos para uma coleção por
+    // categoria (ver BANCO-DE-DADOS.md, "Modelo proposto").
+    function documentoValido() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['cronica', 'personagens', 'projeto_zeus', 'figuras', 'resistencia'])
+        && d.cronica is list && d.cronica.size() >= 1 && d.cronica.size() <= 200
+        && d.personagens is list && d.personagens.size() <= 200
+        && d.projeto_zeus is list && d.projeto_zeus.size() <= 50
+        && d.figuras is list && d.figuras.size() <= 100
+        && d.resistencia is list && d.resistencia.size() <= 50;
+    }
+
+    match /sistema/zeus_v15_data {
+      allow read: if true;                          // vitrine pública
+      allow create, update: if editor() && documentoValido();
+      allow delete: if false;                       // documento nunca some
+    }
+
+    // Todo o resto do banco: fechado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

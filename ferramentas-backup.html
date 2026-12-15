@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Projeto Zeus — Backup do Diário</title>
+<style>
+  body{background:#0a0505;color:#f3e9e9;font-family:monospace;margin:0;padding:24px;line-height:1.5}
+  main{max-width:640px;margin:0 auto}
+  h1{font-size:20px;letter-spacing:2px;color:#ff3b3b}
+  section{border:1px solid #5a1414;padding:16px;margin:16px 0;background:#140808}
+  input,button{display:block;width:100%;box-sizing:border-box;margin:8px 0;padding:10px;background:#000;color:#f3e9e9;border:1px solid #8a1f1f;font-family:inherit}
+  button{cursor:pointer;background:#2a0a0a}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  #log{white-space:pre-wrap;word-break:break-word}
+  .aviso{color:#ffb3b3}
+</style>
+</head>
+<body>
+<main>
+  <h1>[ BACKUP_DO_DIÁRIO ]</h1>
+  <p>Ferramenta do editor: exporta e restaura o documento
+     <code>sistema/zeus_v15_data</code> do Firestore. Não é ligada ao site
+     público e só grava com login do usuário editor (as regras do banco
+     recusam qualquer outra conta).</p>
+
+  <section>
+    <h2>1. Login do editor</h2>
+    <input type="email" id="email" placeholder="E-MAIL" autocomplete="username">
+    <input type="password" id="pass" placeholder="SENHA" autocomplete="current-password">
+    <button id="loginBtn">ENTRAR</button>
+    <button id="logoutBtn" disabled>SAIR</button>
+    <p id="authState">Não logado.</p>
+  </section>
+
+  <section>
+    <h2>2. Exportar backup</h2>
+    <p>Baixa um JSON datado com os registros atuais do banco. Guarde fora do
+       Firebase (pasta do projeto, nuvem pessoal).</p>
+    <button id="exportBtn">EXPORTAR JSON DO BANCO</button>
+  </section>
+
+  <section>
+    <h2>3. Restaurar backup</h2>
+    <p class="aviso">Substitui TODOS os registros do banco pelo conteúdo do
+       arquivo. Exporte um backup do estado atual antes. Aceita o formato do
+       backup de 2026-12-15 (<code>{registros:{...}}</code>) ou o documento puro.</p>
+    <input type="file" id="file" accept="application/json,.json">
+    <button id="restoreBtn" disabled>RESTAURAR (SUBSTITUI O BANCO)</button>
+  </section>
+
+  <section><h2>Registro</h2><p id="log"></p></section>
+</main>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+// Mesma configuração pública do site (script1.js). A segurança vem das
+// regras do Firestore + login, não de esconder esta configuração.
+const firebaseConfig = {
+  apiKey: "AIzaSyBpyI6-fn-w4IniDlVI0A1xEzyGn__iOTQ",
+  authDomain: "projeto-zeus-a2f3e.firebaseapp.com",
+  projectId: "projeto-zeus-a2f3e",
+  storageBucket: "projeto-zeus-a2f3e.firebasestorage.app",
+  messagingSenderId: "869815347699",
+  appId: "1:869815347699:web:492f6278f9a7dde1858a86"
+};
+const app = initializeApp(firebaseConfig);
+const docRef = doc(getFirestore(app), "sistema", "zeus_v15_data");
+const auth = getAuth(app);
+const $ = id => document.getElementById(id);
+const CATS = ["cronica", "personagens", "projeto_zeus", "figuras", "resistencia"];
+const log = m => { $("log").textContent += m + "\n"; };
+const counts = d => CATS.map(c => c + ": " + (Array.isArray(d[c]) ? d[c].length : "?")).join(", ");
+
+onAuthStateChanged(auth, u => {
+  $("authState").textContent = u ? "Logado como " + u.email : "Não logado.";
+  $("logoutBtn").disabled = !u;
+  $("restoreBtn").disabled = !u;
+});
+$("loginBtn").onclick = async () => {
+  try { await signInWithEmailAndPassword(auth, $("email").value.trim(), $("pass").value); log("Login ok."); }
+  catch (e) { log("Login recusado: confira e-mail e senha do usuário editor."); }
+};
+$("logoutBtn").onclick = () => signOut(auth);
+
+$("exportBtn").onclick = async () => {
+  try {
+    const snap = await getDoc(docRef);
+    if (!snap.exists()) { log("Documento não existe no banco."); return; }
+    const payload = { exportado_em: new Date().toISOString(), fonte: "Firestore sistema/zeus_v15_data", registros: snap.data() };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "backup-diario-" + new Date().toISOString().slice(0, 10) + ".json";
+    a.click(); URL.revokeObjectURL(a.href);
+    log("Backup exportado (" + counts(payload.registros) + ").");
+  } catch (e) { log("Falha ao exportar: " + e.message); }
+};
+
+$("restoreBtn").onclick = async () => {
+  const f = $("file").files[0];
+  if (!f) { log("Escolha o arquivo de backup primeiro."); return; }
+  let data;
+  try {
+    const parsed = JSON.parse(await f.text());
+    data = parsed.registros || parsed;
+  } catch (e) { log("Arquivo não é JSON válido."); return; }
+  for (const c of CATS) if (!Array.isArray(data[c])) { log("Backup inválido: falta a lista '" + c + "'. Nada foi gravado."); return; }
+  if (!data.cronica.length) { log("Backup sem crônicas: restauração recusada para não apagar o diário."); return; }
+  if (!confirm("Substituir TODOS os registros do banco por este backup?\n" + counts(data))) return;
+  try {
+    await setDoc(docRef, data);
+    log("Restauração concluída (" + counts(data) + "). Abra o site e confira.");
+  } catch (e) { log("Falha ao restaurar (login é o do editor? regras publicadas?): " + e.message); }
+};
+</script>
+</body>
+</html>
