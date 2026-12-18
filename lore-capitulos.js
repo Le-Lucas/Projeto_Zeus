@@ -1,4 +1,5 @@
-// Capítulos completos da lore revisada (LORE-EXPANDIDA.md), gerado sem alterar o texto.
+// Capítulos completos do Livro I fechado — Projeto Zeus: As Sombras de Adão
+// Gerado de LORE-EXPANDIDA.md (pente finíssimo aplicado) sem alterar o texto.
 window.ZEUS_LORE_CHAPTERS = [
  {
   "id": "prologo-o-fim-silencioso",
@@ -172,7 +173,7 @@ window.ZEUS_LORE_CHAPTERS = [
    "Foi então que os faróis cortaram a chuva.",
    "Não eram drones. Era uma coluna terrestre da Prometheus: dois blindados leves, uma equipe de contenção em armadura completa e, descendo do primeiro veículo sem capacete, um homem alto de casaco militar encharcado, cabelos grisalhos cortados rente e uma cicatriz antiga atravessando a sobrancelha esquerda. Ele não gritou ordens. Não precisava. Os operadores se moveram ao redor dele como peças que já conheciam o tabuleiro.",
    "Vance o reconheceu antes de lembrar o nome. Um fragmento atravessou a névoa da dor: um corredor do Nível B3, alarmes, vidro estalando, e aquele mesmo homem comandando a primeira linha de contenção na noite da fuga — o primeiro combate, ainda dentro do Setor 7, quando Adão tinha acabado de sair do tanque e o mundo inteiro era barulho, luz e ordem para parar. Naquela noite, o oficial tinha sido apenas humano, e mesmo assim quase o derrubara: lera o padrão de esquiva, sacrificara dois escudos para fechar o ângulo e só perdera porque o corpo de Adão fazia coisas que nenhum manual previa.",
-   "— Major Darius Voss — disse Rourke, baixo, como quem nomeia um problema antigo. — Prometheus emprestou o cachorro grande.",
+   "— Major Darius Maxton Voss — disse Rourke, baixo, como quem nomeia um problema antigo. — Prometheus emprestou o cachorro grande.",
    "Voss olhou para os drones caídos, para a família encolhida atrás do sedan destruído, para Branko com a criança no colo. Depois olhou para Vance ajoelhado no asfalto, sangrando azul.",
    "— Você melhorou desde o corredor, Z-01 — disse ele. — Eu também.",
    "Ele tirou o casaco. Por baixo, os antebraços tinham veias luminosas sob a pele, implantes de reforço ao longo da coluna e o mesmo brilho azul-elétrico contido nos olhos quando a luz dos faróis bateu de frente. Não era um tanque como Adão. Era um oficial que tinha aceitado a atualização no mesmo estilo — soro, implante, recalibração neural — sem perder a patente nem a disciplina. Major no papel, comandante de fato de qualquer defesa que a Prometheus não pudesse perder.",
@@ -291,7 +292,7 @@ window.ZEUS_LORE_CHAPTERS = [
   "title": "Interlúdio — A Noite em que a Cúpula Sangrou",
   "subtitle": "",
   "paragraphs": [
-   "*As horas e os dias depois da queda do Diretor. Publicamente, um coração. Internamente, um inferno.*",
+   "As horas e os dias depois da queda do Diretor. Publicamente, um coração. Internamente, um inferno.",
    "O corpo ainda estava sobre a mesa de jacarandá quando o Conselho descobriu que não sabia governar sem o homem que fingia não existir.",
    "Não houve grito no salão do centésimo andar. Houve silêncio, depois ordens demais, todas ao mesmo tempo, nenhuma combinando com a outra. Um conselheiro mandou selar os elevadores que as tropas automáticas já tinham selado. Outro exigiu o nome do assassino antes que o sangue secasse, como se nome fosse coisa que se extrai de um cadáver com uma caneta. Um terceiro, mais velho, perguntou apenas quem tinha visto o rosto do homem que saltara pela vidraça — e o silêncio que respondeu foi pior que qualquer relatório. Porque quem tinha visto era o EAO. E o EAO tinha fugido com a verdade debaixo do braço.",
    "A versão pública nasceu em quarenta minutos, revisada por advogados que nunca tinham entrado naquele salão: o Diretor sofrera um ataque cardíaco resultante de complicações respiratórias. Complicações respiratórias, numa sala com o vidro estilhaçado para a chuva ácida e um copo de cristal em pedaços no mármore. A Cidade Cinza engoliu a frase porque era o que a cidade tinha aprendido a fazer com frases oficiais: engolir sem mastigar, enquanto o feed seguinte já chamava outra coisa.",
@@ -312,7 +313,7 @@ window.ZEUS_LORE_CHAPTERS = [
   "title": "Interlúdio — O Registro do Fantasma",
   "subtitle": "",
   "paragraphs": [
-   "*Registro fora de ordem. A narrativa salta dois meses à frente, para depois da queda do Diretor; os capítulos seguintes retomam esse mesmo ponto e seguem a partir dele.*",
+   "Registro fora de ordem. A narrativa salta dois meses à frente, para depois da queda do Diretor; os capítulos seguintes retomam esse mesmo ponto e seguem a partir dele.",
    "Dois meses depois do Incidente da Cúpula.",
    "A Cidade Cinza continuava seu ritmo monótono sob a névoa tóxica. O governo abafara o caso da morte do Diretor, classificando-o como um \"ataque cardíaco resultante de complicações respiratórias\". O Projeto Zeus fora varrido para baixo do tapete dos arquivos mortos.",
    "O EAO fora reorganizado. Rourke era agora o novo Comandante de Operações, operando das sombras da nova base clandestina no Distrito 12.",
@@ -363,7 +364,7 @@ window.ZEUS_LORE_CHAPTERS = [
    "— Então o Projeto Zeus ganhou uma nova presidente — murmurou Leon.",
    "— Ganhou continuidade — disse Rourke. — Que é pior.",
    "Naquela noite, Glorya recebeu um arquivo por um mensageiro que não sabia ler o próprio recado. Era um fragmento de áudio antigo, recuperado de uma fita magnética do Laboratório 03, limpo demais para ter saído por canal pirata: sem ruído de cópia, sem marca de repetidor, como se tivesse atravessado a corporação por dentro e saído pela porta da frente. Glorya notou. Não disse nada — porque não sabia o que dizer. Quem quer que tivesse mandado aquilo era um fantasma para ela: sem nome, sem rosto, sem canal de volta. A voz na fita vinha distorcida por processamento, como se alguém tivesse passado uma lixa sobre a identidade de quem falava.",
-   "*\"Ele me perguntou o nome dele hoje. Eu disse que ele não tinha um nome, apenas uma designação de catálogo...\"*",
+   "\"Ele me perguntou o nome dele hoje. Eu disse que ele não tinha um nome, apenas uma designação de catálogo...\"",
    "Glorya parou de respirar.",
    "Ela conhecia aquela cadência. Conhecia a maneira de prender o ar antes de uma frase difícil. Conhecia porque crescera ouvindo aquela voz através da parede do quarto, estudando até tarde, repetindo termos de psicologia enquanto a mãe dormia no sofá depois de dois turnos de limpeza.",
    "A voz era da irmã dela.",
@@ -627,7 +628,7 @@ window.ZEUS_LORE_CHAPTERS = [
    "— Não vou despejar prontuário médico de ninguém na rua — disse Glorya. — Mas os nomes dos responsáveis estão aqui. E eles vão responder.",
    "Helena perdeu a calma pela primeira vez.",
    "— Desliguem a transmissão! — gritou para os operadores. — Cortem o repetidor, cortem o duto, cortem o que for preciso!",
-   "Um operador da Prometheus mirou no console. Branko se jogou na frente e recebeu o impacto no peito. A placa peitoral, já rachada desde o confronto com Shadow e enfraquecida pelo golpe de Voss na estrada, não aguentou inteira: o projétil de impacto deformou a placa para dentro, quebrou costelas e abriu um ferimento fundo na lateral do gigante, que caiu de costas com o ar arrancado dos pulmões e sangue escuro se espalhando pelo fluido do chão.",
+   "Um operador da Prometheus mirou no console. Branko se jogou na frente e recebeu o impacto no peito. A placa peitoral, já enfraquecida desde o golpe de Voss na estrada, não aguentou inteira: o projétil de impacto deformou a placa para dentro, quebrou costelas e abriu um ferimento fundo na lateral do gigante, que caiu de costas com o ar arrancado dos pulmões e sangue escuro se espalhando pelo fluido do chão.",
    "Quase ao mesmo tempo, Voss leu a trajetória do tiro que derrubara o drone no telhado, calculou o duto de ventilação de onde Nyx tinha atirado e respondeu através da grade, sem ver o alvo. O disparo atravessou a chapa fina e atingiu Nyx no alto do peito, perto da clavícula. O rádio dela, que vinha narrando posições sem parar, cortou no meio de uma palavra. Depois, silêncio. Um silêncio que Rourke ouviu mais alto que todos os tiros.",
    "— Nyx? — chamou ele. — Nyx, responde.",
    "Nada.",
@@ -755,10 +756,10 @@ window.ZEUS_LORE_CHAPTERS = [
    "— Você me ensinou que poder é decidir quem some — disse, já de costas, descendo o terraço em direção à cidade que ele tinha tentado anestesiar. — Eu aprendi. Só decidi o contrário.",
    "Atrás dela, a chuva filtrada continuou caindo sobre o nome gravado fundo. À frente, sem assinatura e sem testemunha, a filha do Diretor voltou a ser apenas uma mulher descendo para a Baixa Luz, onde uma ONG de assistência abriria as portas na manhã seguinte para quem precisasse — como sempre abrira, por cima e por baixo da superfície.",
    "Em algum lugar, abaixo das camadas onde a luz chega e o barulho da cidade incomoda, uma mesa bagunçada e um computador antigo esperavam no escuro. Papéis, frascos vazios, um copo esquecido. Mãos teclavam um relatório, devagar, com a precisão de quem nunca teve pressa de ser descoberto.",
-   "*Projeto Zeus.*",
-   "*O soro foi um sucesso.*",
-   "*Iniciando fase 2.*",
-   "*Responsável — Helena K.*"
+   "Projeto Zeus.",
+   "O soro foi um sucesso.",
+   "Iniciando fase 2.",
+   "Responsável — Helena Kravitz"
   ]
  }
 ];
