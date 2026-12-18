@@ -134,3 +134,5 @@ input,textarea,select{background:#0d0707;color:var(--ink);border:1px solid #5a11
 .health-box{display:inline-block;width:15px;height:15px;border:1px solid var(--red);margin-left:8px;vertical-align:-2px}
 .health-pen{color:#9d8f8f;font-size:14px}
 .sheet-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+
+.aguia{border-color:#6b4a12}.aguia h2{font-family:"Saira Stencil One",sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#f5c86b}.aguia .func{color:#e8b45a}.aguia .portrait{border-color:#6b4a12;filter:sepia(.18)}
