@@ -425,7 +425,7 @@ function publicState(){
  if(out.owners)hiddenIds.forEach(id=>delete out.owners[id]);
  out.initiative=(out.initiative||[]).filter(it=>!it.tokenId||!hiddenIds.has(it.tokenId));
  // Biblioteca de fundos é do mestre; jogador só recebe o fundo atual se for imagem própria.
- out.backgrounds=(out.backgrounds||[]).filter(b=>b.src===out.map);
+ out.backgrounds=[];
  return out;
 }
 function setSync(txt,ok){const d=$('#syncDot'),t=$('#syncTxt');if(d)d.className=ok?'ok':'';if(t)t.textContent=txt;}
