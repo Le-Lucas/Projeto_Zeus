@@ -424,7 +424,13 @@ let state=null, tool='move', selectedId=null, pickAttr=null, pickSkill=null, las
 let view={scale:.6,x:0,y:0};
 let bc=null, applyingRemote=false;
 const HOSTED_MESA_URL='https://le-lucas.github.io/Projeto_Zeus/mesa-teste.html';
-let clientId='';try{clientId=localStorage.getItem('zeus-mesa-client-id')||'';if(!clientId){clientId='c'+Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('zeus-mesa-client-id',clientId);}}catch(e){clientId='c'+Math.random().toString(36).slice(2);}
+// Presença é por tela/sessão, NÃO por aparelho: cada aba/janela ganha um id
+// próprio ao abrir. Antes o id ficava salvo no navegador e era o mesmo em
+// todas as abas do mesmo PC/celular — o 2º jogador entrando do mesmo aparelho
+// sobrescrevia o 1º no mapa de presença e o rodapé travava em
+// "mestre + 1 player", sem somar os demais. Recarregar a página gera id novo;
+// o token continua sendo assumido pelo nome do personagem, sem duplicar.
+const clientId='c'+Math.random().toString(36).slice(2)+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 let onlineWanted=true, onlineSynced=false, onlineDenied=false, peer=null, peerConns=new Map(), hostConn=null, onlineReady=false, reconnectTimer=null, reconnectDelay=2000, clientSeq=0, seenClientSeq=new Map(), lastRev=0;
 let presenceMembers=new Map(), presenceBaseline=false, presenceLeaveTimers=new Map(), presenceHeartbeat=null, presenceToastTimer=null;
 
@@ -527,6 +533,24 @@ function removePresenceMember(id,notify){
  const m=presenceMembers.get(id);if(!m)return;
  presenceMembers.delete(id);renderPresence();
  if(notify&&id!==clientId)presenceToast('👋 '+m.name+' saiu da sala.',true);
+}
+function presenceConnOpen(id){
+ return [...peerConns.values()].some(c=>c.open&&c._zeusClientId===id);
+}
+function dropStaleSameName(name,exceptId){
+ // Recarregar/reconectar com id novo não duplica a pessoa no rodapé:
+ // some a entrada velha do mesmo nome se ela já não está conectada
+ // (conexão fechada, saída pendente ou heartbeat vencido). Dois jogadores
+ // vivos com o mesmo nome continuam os dois — a conexão aberta protege.
+ const now=Date.now();
+ presenceMembers.forEach((m,id)=>{
+   if(id===exceptId||m.role==='gm'||normName(m.name)!==normName(name))return;
+   if(presenceConnOpen(id))return;
+   if(presenceLeaveTimers.has(id)||!m.ts||m.ts<now-14000){
+     const t=presenceLeaveTimers.get(id);if(t)clearTimeout(t);
+     presenceLeaveTimers.delete(id);presenceMembers.delete(id);
+   }
+ });
 }
 function applyPresenceList(list){
  const incoming=new Map((list||[]).filter(m=>m&&m.clientId).map(m=>[m.clientId,m]));
@@ -703,7 +727,7 @@ function handlePeerMessage(conn,data){
  if(!data||typeof data!=='object')return;
  if(data.type==='fx'){playFx(data.fx);if(me.role==='gm')peerConns.forEach(c=>{if(c!==conn)sendPeer(c,data);});return;}
  if(me.role==='gm'){
-   if(data.type==='hello'){
+   if(data.type==='hello'||data.type==='presence-ping'){
      if(state.locked){sendPeer(conn,{type:'denied',reason:'Sala trancada pelo mestre.'});setTimeout(()=>{try{conn.close();}catch(e){}},250);return;}
      const name=String(data.name||'Jogador').trim()||'Jogador';
      const pid=data.clientId||conn.peer;
@@ -711,6 +735,16 @@ function handlePeerMessage(conn,data){
      if(pending){clearTimeout(pending);presenceLeaveTimers.delete(pid);}
      const wasPresent=presenceMembers.has(pid);
      conn._zeusHello=true;conn._zeusName=name;conn._zeusClientId=pid;
+     if(data.type==='presence-ping'&&wasPresent){
+       // Heartbeat de quem já está na sala: renova e devolve a lista
+       // completa, para a tela do jogador convergir mesmo se perdeu
+       // algum broadcast de entrada/saída.
+       const m=presenceMembers.get(pid);if(m){m.ts=Date.now();m.name=name;}
+       renderPresence();
+       sendPeer(conn,{type:'presence',members:presenceList()});
+       return;
+     }
+     dropStaleSameName(name,pid);
      setPresenceMember({clientId:pid,name,role:'player'},!wasPresent);
      ensurePlayerToken(name,pid);
      if(!wasPresent){
@@ -849,32 +883,49 @@ function enter(room,create){
  try{bc=new BroadcastChannel('zeus-mesa-'+room);
    bc.onmessage=e=>{const d=e.data;if(!d||d.clientId===clientId)return;
      if(d.type==='fx'){playFx(d.fx);return;}
-     if(d.type==='presence-join'){
+     if(d.type==='presence-join'||d.type==='presence-here'){
        const was=presenceMembers.has(d.clientId);
-       setPresenceMember({clientId:d.clientId,name:d.name,role:d.role},!was);
-       if(me.role==='gm'&&d.role!=='gm'){
+       if(me.role==='gm'&&d.role!=='gm')dropStaleSameName(d.name,d.clientId);
+       setPresenceMember({clientId:d.clientId,name:d.name,role:d.role},d.type==='presence-join'&&!was);
+       if(me.role==='gm'&&d.role!=='gm'&&!was){
+         // Vale também para o heartbeat: se o mestre abriu depois dos
+         // jogadores das outras abas, o primeiro "here" registra e
+         // coloca o token, sem esperar um novo join.
          ensurePlayerToken(d.name,d.clientId);
-         if(!was)log('sys','🎭 '+d.name+' entrou como jogador — token na mesa.');
-         save(true);renderAll();
+         log('sys','🎭 '+d.name+' entrou como jogador — token na mesa.');
+         save(true);renderAll();broadcastPresence();
        }
-       if(bc){try{bc.postMessage({type:'presence-here',from:me.name,clientId,name:me.name,role:me.role});}catch(err){}}
+       if(d.type==='presence-join'&&bc){try{bc.postMessage({type:'presence-here',from:me.name,clientId,name:me.name,role:me.role});}catch(err){}}
        return;
      }
-     if(d.type==='presence-here'){setPresenceMember({clientId:d.clientId,name:d.name,role:d.role},false);return;}
-     if(d.type==='presence-leave'){removePresenceMember(d.clientId,true);return;}
+     if(d.type==='presence-leave'){removePresenceMember(d.clientId,true);if(me.role==='gm')broadcastPresence();return;}
      if(d.type==='presence'&&me.role!=='gm'){applyPresenceList(d.members);return;}
      if(me.role==='gm'&&d.type==='client-state'){mergeClientState(d);return;}
      if(me.role!=='gm'&&d.type==='state'){applyAuthoritativeState(d.state,d.rev);return;}
    };
    bc.postMessage({type:'presence-join',from:me.name,clientId,name:me.name,role:me.role});
-   clearInterval(presenceHeartbeat);
-   presenceHeartbeat=setInterval(()=>{
-     if(bc){try{bc.postMessage({type:'presence-here',from:me.name,clientId,name:me.name,role:me.role});}catch(e){}}
-     const cutoff=Date.now()-14000;let changed=false;
-     presenceMembers.forEach((m,id)=>{if(id!==clientId&&m.ts&&m.ts<cutoff&&me.role==='gm'&&![...peerConns.values()].some(c=>c.open&&c._zeusClientId===id)){presenceMembers.delete(id);changed=true;}});
-     if(changed){renderPresence();broadcastPresence();}
-   },5000);
  }catch(e){bc=null;}
+ clearInterval(presenceHeartbeat);
+ presenceHeartbeat=setInterval(()=>{
+   const now=Date.now();
+   const self=presenceMembers.get(clientId);if(self)self.ts=now;
+   if(bc){try{bc.postMessage({type:'presence-here',from:me.name,clientId,name:me.name,role:me.role});}catch(e){}}
+   if(me.role!=='gm'&&hostConn&&hostConn.open)
+     sendPeer(hostConn,{type:'presence-ping',name:me.name,clientId});
+   if(me.role==='gm'){
+     // Quem está com conexão aberta nunca some do rodapé; só sai quem
+     // parou de dar sinal (heartbeat vencido e sem conexão).
+     presenceMembers.forEach((m,id)=>{
+       if(id===clientId)return;
+       if(presenceConnOpen(id)){m.ts=now;return;}
+       if(m.ts&&m.ts<now-14000)presenceMembers.delete(id);
+     });
+     renderPresence();
+     // Lista completa a cada heartbeat: todas as telas convergem para
+     // mestre + todos os jogadores, mesmo se um aviso se perdeu.
+     broadcastPresence();
+   }
+ },5000);
  presenceBaseline=true;renderPresence();
  syncControls(); renderAll(); fitView(); renderPresence(); save(); startOnline(room); applySoundPrefs(); if(soundPrefs.on){ensureAudio();startAmbience();}
 }
