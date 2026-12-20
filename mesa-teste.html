@@ -35,6 +35,20 @@ h1,h2,h3{margin:0;letter-spacing:.06em}
 #drawSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .fog{position:absolute;background:rgba(5,3,4,.93);border:1px dashed rgba(255,70,84,.35);z-index:8}
 body.player .fog{border:none}
+#assetLayer{position:absolute;inset:0;z-index:2}
+.sceneAsset{position:absolute;transform-origin:center;text-align:center;user-select:none;touch-action:none;filter:drop-shadow(0 5px 7px rgba(0,0,0,.75))}
+.sceneAsset .assetIcon{width:100%;height:100%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,rgba(255,255,255,.20),rgba(20,12,13,.88) 68%);border:2px solid rgba(255,70,84,.72);border-radius:12px;box-shadow:inset 0 0 18px rgba(255,70,84,.18)}
+.sceneAsset .assetLabel{position:absolute;left:50%;bottom:-18px;transform:translateX(-50%);white-space:nowrap;font-size:11px;font-weight:700;text-shadow:0 1px 3px #000,0 0 6px #000;pointer-events:none}
+.sceneAsset.sel .assetIcon{outline:3px solid var(--gold);box-shadow:0 0 0 3px #000,0 0 24px var(--gold)}
+.sceneAsset.ghostAsset{opacity:.48}
+body.player .sceneAsset{pointer-events:none}
+.assetGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:8px 0}
+.assetGrid button{min-height:64px;padding:7px 3px;font-size:11px;line-height:1.25;touch-action:none}
+.assetGrid button .ai{display:block;font-size:25px;line-height:1.1}
+.assetGhost{position:fixed;z-index:90;pointer-events:none;transform:translate(-50%,-50%);font-size:42px;filter:drop-shadow(0 8px 10px #000)}
+.tokenPhoto{display:flex;gap:12px;align-items:center;margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}
+.tokenPhotoPreview{width:72px;height:72px;flex:0 0 72px;border-radius:50%;overflow:hidden;border:3px solid var(--cyan);background:#222;display:grid;place-items:center;font-size:28px;font-weight:800}
+.tokenPhotoPreview img{width:100%;height:100%;object-fit:cover;object-position:top}
 .token{position:absolute;width:64px;margin-left:-32px;margin-top:-32px;z-index:10;text-align:center;cursor:grab;touch-action:none;user-select:none}
 .token .face{width:56px;height:56px;margin:0 auto;border-radius:50%;border:3px solid var(--cyan);overflow:hidden;background:#222;box-shadow:0 4px 14px rgba(0,0,0,.7)}
 .token.npc .face{border-color:var(--red)}
@@ -213,6 +227,7 @@ input[type=range]{accent-color:var(--red)}
   <section id="stageWrap">
     <div id="world">
       <img id="mapImg" alt="Mapa da cena" draggable="false">
+      <div id="assetLayer"></div>
       <div id="grid"></div>
       <svg id="drawSvg" viewBox="0 0 1280 720" preserveAspectRatio="none"></svg>
       <div id="fogLayer"></div>
@@ -271,6 +286,19 @@ input[type=range]{accent-color:var(--red)}
       <p class="small gmOnly">Toque para colocar na cena com ficha. Alice aparece só como fachada da ONG.</p>
       <div class="presetGrid gmOnly" id="presets"></div>
       <div class="row gmOnly"><input id="newTokenName" class="grow" placeholder="Nome de token novo"><button id="btnAddToken">+ Token</button></div>
+      <h3 class="gmOnly" style="margin-top:16px">🧰 ASSETS DE CENÁRIO E ITENS</h3>
+      <p class="small gmOnly">Arraste um asset para o mapa ou toque para colocar no centro. Depois arraste na mesa para mover. Eles ficam abaixo dos tokens e só o mestre move.</p>
+      <div class="row gmOnly"><label>Categoria</label><select id="assetCat" class="grow"><option value="all">Todos</option><option value="cenario">Cenário</option><option value="item">Itens</option><option value="perigo">Perigos e marcadores</option></select></div>
+      <div class="assetGrid gmOnly" id="assetLib"></div>
+      <div id="assetControls" class="gmOnly" hidden>
+        <h3 style="margin-top:12px">ASSET SELECIONADO</h3>
+        <p class="small" id="assetSelName"></p>
+        <div class="row"><label>Tamanho</label><input type="range" id="assetSize" min="36" max="320" step="4" value="96" class="grow"><span id="assetSizeTxt"></span></div>
+        <div class="row"><label>Girar</label><input type="range" id="assetRot" min="-180" max="180" step="5" value="0" class="grow"><span id="assetRotTxt"></span></div>
+        <div class="row"><label><input type="checkbox" id="assetHidden"> Escondido dos jogadores</label></div>
+        <div class="row"><button id="btnAssetFront" class="grow">Trazer p/ frente</button><button id="btnAssetBack" class="grow">Enviar p/ trás</button></div>
+        <div class="row"><button id="btnAssetDup" class="grow">Duplicar</button><button id="btnAssetRemove" class="grow">Remover asset</button></div>
+      </div>
       <h3 style="margin-top:16px">SALA</h3>
       <div class="row gmOnly"><label><input type="checkbox" id="lockRoom"> Trancar sala (ninguém novo entra)</label></div>
       <div class="row"><button id="btnExport" class="grow">Exportar estado</button><label class="grow gmOnly" style="text-align:center;border:1px solid var(--line);border-radius:6px;padding:8px;background:#241719;cursor:pointer">Importar<input type="file" id="importFile" accept=".json" hidden></label></div>
@@ -299,6 +327,14 @@ input[type=range]{accent-color:var(--red)}
       <h3 id="sheetTitle">FICHA</h3>
       <p class="small">Selecione um token no mapa. Toque num atributo e numa habilidade para montar a parada; depois role nos Dados ou no botão abaixo.</p>
       <div class="row"><input id="sheetName" class="grow" placeholder="Nome"><input id="sheetConcept" class="grow" placeholder="Conceito"></div>
+      <div class="tokenPhoto" id="tokenPhotoBox">
+        <div class="tokenPhotoPreview" id="tokenPhotoPreview">?</div>
+        <div class="grow">
+          <b>Imagem do token</b>
+          <p class="small" id="tokenPhotoTxt">Jogador: coloque uma foto/imagem do seu aparelho no seu personagem. Ela é recortada em círculo, comprimida e sincronizada para a mesa.</p>
+          <div class="row"><label class="grow" style="text-align:center;border:1px solid var(--line);border-radius:6px;padding:8px;background:#241719;cursor:pointer">📷 Escolher imagem<input type="file" id="tokenPhotoUpload" accept="image/*" hidden></label><button id="btnTokenPhotoRemove">Remover</button></div>
+        </div>
+      </div>
       <div class="row"><label>Vitalidade</label><input type="number" id="sheetHp"><span>/</span><input type="number" id="sheetHpMax">
       <label>Vontade</label><input type="number" id="sheetWill" min="0" max="10"></div>
       <h3 style="margin-top:12px">ATRIBUTOS</h3><div class="attrGrid" id="attrs"></div>
@@ -419,8 +455,57 @@ const PRESETS=[
  {name:'Batedor da Resistência',img:'batedor',concept:'Resistência',npc:false,hp:8,attrs:{'Destreza':4,'Percepção':4},skills:{'Furtividade':4,'Armas de Fogo':3,'Manha':3}},
  {name:'Drone Argus',img:'drone',concept:'Vigilância',npc:true,hp:5,attrs:{'Percepção':5,'Destreza':3},skills:{'Prontidão':5,'Tecnologia':3}},
 ];
+
+const SCENE_ASSETS=[
+ {kind:'porta',name:'Porta blindada',icon:'🚪',cat:'cenario',w:96,h:64},
+ {kind:'caixa',name:'Caixa / suprimentos',icon:'📦',cat:'cenario',w:82,h:82},
+ {kind:'tanque',name:'Tanque de imersão',icon:'🧪',cat:'cenario',w:104,h:128},
+ {kind:'terminal',name:'Terminal',icon:'🖥️',cat:'cenario',w:104,h:82},
+ {kind:'barreira',name:'Barreira / cobertura',icon:'🧱',cat:'cenario',w:150,h:62},
+ {kind:'mesa',name:'Mesa / bancada',icon:'🪑',cat:'cenario',w:132,h:82},
+ {kind:'maca',name:'Maca / cama',icon:'🛏️',cat:'cenario',w:150,h:76},
+ {kind:'carro',name:'Veículo',icon:'🚗',cat:'cenario',w:170,h:92},
+ {kind:'camera',name:'Câmera Argus',icon:'📷',cat:'cenario',w:72,h:72},
+ {kind:'luz',name:'Luz / holofote',icon:'💡',cat:'cenario',w:72,h:72},
+ {kind:'escada',name:'Escada / acesso',icon:'🪜',cat:'cenario',w:82,h:120},
+ {kind:'gerador',name:'Gerador',icon:'🔋',cat:'cenario',w:110,h:92},
+ {kind:'kit',name:'Kit médico',icon:'🩹',cat:'item',w:72,h:72},
+ {kind:'soro',name:'Ampola de soro',icon:'💉',cat:'item',w:64,h:64},
+ {kind:'arma',name:'Arma',icon:'🔫',cat:'item',w:88,h:64},
+ {kind:'municao',name:'Munição',icon:'🧰',cat:'item',w:76,h:76},
+ {kind:'chave',name:'Chave / acesso',icon:'🔑',cat:'item',w:64,h:64},
+ {kind:'documento',name:'Documento / arquivo',icon:'📄',cat:'item',w:70,h:84},
+ {kind:'hd',name:'HDs / créditos',icon:'💾',cat:'item',w:72,h:72},
+ {kind:'mochila',name:'Mochila / loot',icon:'🎒',cat:'item',w:78,h:84},
+ {kind:'comida',name:'Comida / ração',icon:'🍞',cat:'item',w:70,h:70},
+ {kind:'perigo',name:'Perigo',icon:'☠️',cat:'perigo',w:82,h:82},
+ {kind:'fogo',name:'Fogo',icon:'🔥',cat:'perigo',w:92,h:92},
+ {kind:'toxico',name:'Tóxico / radiação',icon:'☣️',cat:'perigo',w:86,h:86},
+ {kind:'alarme',name:'Alarme',icon:'🚨',cat:'perigo',w:78,h:78},
+ {kind:'objetivo',name:'Objetivo',icon:'🎯',cat:'perigo',w:78,h:78},
+ {kind:'marcador',name:'Marcador',icon:'📍',cat:'perigo',w:64,h:64},
+];
+function assetDef(kind){return SCENE_ASSETS.find(a=>a.kind===kind)||SCENE_ASSETS[0];}
+function ensureSceneAssets(){
+ if(!state)return [];
+ if(!Array.isArray(state.sceneAssets))state.sceneAssets=[];
+ state.sceneAssets=state.sceneAssets.filter(a=>a&&a.id&&SCENE_ASSETS.some(d=>d.kind===a.kind)).slice(-160).map(a=>{
+  const d=assetDef(a.kind);
+  return {id:String(a.id),kind:a.kind,x:clamp(+a.x||640,0,1280),y:clamp(+a.y||360,0,720),
+   w:clamp(+a.w||d.w,28,420),h:clamp(+a.h||d.h,28,420),rot:clamp(+a.rot||0,-180,180),
+   hidden:!!a.hidden,label:String(a.label||d.name).slice(0,60)};
+ });
+ if(selectedAssetId&&!state.sceneAssets.some(a=>a.id===selectedAssetId))selectedAssetId=null;
+ return state.sceneAssets;
+}
+function selAsset(){ensureSceneAssets();return state.sceneAssets.find(a=>a.id===selectedAssetId)||null;}
+function validTokenImage(v){
+ if(!v||typeof v!=='string')return false;
+ if(ASSETS[v])return true;
+ return v.length<=240000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v);
+}
 let me={name:'',role:'gm'};
-let state=null, tool='move', selectedId=null, pickAttr=null, pickSkill=null, lastRoll=null;
+let state=null, tool='move', selectedId=null, selectedAssetId=null, pickAttr=null, pickSkill=null, lastRoll=null;
 let view={scale:.6,x:0,y:0};
 let bc=null, applyingRemote=false;
 const HOSTED_MESA_URL='https://le-lucas.github.io/Projeto_Zeus/mesa-teste.html';
@@ -436,7 +521,7 @@ let presenceMembers=new Map(), presenceBaseline=false, presenceLeaveTimers=new M
 
 function defaultState(room){
  return {room,map:'mapa-baixa-luz',grid:true,gridSize:64,snap:true,locked:false,
-  tokens:[],sheets:{},fog:[],drawings:[],initiative:[],turn:0,combat:{active:false,round:1},owners:{},log:[],backgrounds:[],gmNotes:{scene:'',tokens:{},events:[]},
+  tokens:[],sheets:{},sceneAssets:[],fog:[],drawings:[],initiative:[],turn:0,combat:{active:false,round:1},owners:{},log:[],backgrounds:[],gmNotes:{scene:'',tokens:{},events:[]},
   diceCfg:{diff:6,cancel:true,explode:false,botch:true},ambience:'auto',removedTokenIds:[],_rev:0};
 }
 function cloneState(st){return JSON.parse(JSON.stringify(st));}
@@ -578,6 +663,7 @@ function publicState(){
  out.initiative=(out.initiative||[]).filter(it=>!it.tokenId||!hiddenIds.has(it.tokenId));
  // Biblioteca de fundos é do mestre; jogador só recebe o fundo atual se for imagem própria.
  out.backgrounds=[];
+ out.sceneAssets=(out.sceneAssets||[]).filter(a=>!a.hidden);
  return out;
 }
 function setSync(txt,ok){const d=$('#syncDot'),t=$('#syncTxt');if(d)d.className=ok?'ok':'';if(t)t.textContent=txt;}
@@ -603,7 +689,7 @@ function applyAuthoritativeState(incoming,rev){
  const keepNotes=me.role==='gm'?state.gmNotes:null;
  state=normalizeStateAssets(incoming);
  if(keepNotes)state.gmNotes=keepNotes;
- ensureGmNotes();ensureBackgrounds();ensureCombat();
+ ensureGmNotes();ensureBackgrounds();ensureCombat();ensureSceneAssets();
  if(selectedId&&!state.tokens.some(t=>t.id===selectedId)){selectedId=null;pickAttr=null;pickSkill=null;}
  try{localStorage.setItem('zeus-mesa-'+state.room,JSON.stringify(state));}catch(e){}
  syncControls();renderAll();
@@ -642,7 +728,7 @@ function mergeClientState(msg){
       (inc.owners&&normName(inc.owners[t.id])===normName(sender))||
       (senderId&&t.ownerClientId===senderId)));
    if(fresh){
-     mine={id:fresh.id,name:fresh.name||sender,img:fresh.img||'',
+     mine={id:fresh.id,name:fresh.name||sender,img:validTokenImage(fresh.img)?fresh.img:'',
        x:clamp(+fresh.x||640,20,1260),y:clamp(+fresh.y||560,20,700),
        hp:+fresh.hp||7,max:+fresh.max||7,npc:false,hidden:false};
      state.tokens.push(mine);
@@ -660,6 +746,7 @@ function mergeClientState(msg){
    if(typeof it.hp==='number')mine.hp=it.hp;
    if(typeof it.max==='number'&&it.max>0)mine.max=it.max;
    if(it.name&&String(it.name).trim())mine.name=String(it.name).trim();
+   if(validTokenImage(it.img))mine.img=it.img; else if(it.img==='')mine.img='';
    if(inc.sheets&&inc.sheets[mine.id])state.sheets[mine.id]=inc.sheets[mine.id];
    assignTokenOwner(mine,sender,senderId);
  }
@@ -696,7 +783,7 @@ function mergeClientState(msg){
    if(ok){state.log.push(e);seenLog.add(k);}
  });
  state.log=(state.log||[]).sort((a,b)=>a.t-b.t).slice(-200);
- ensureGmNotes();ensureBackgrounds();ensureCombat();
+ ensureGmNotes();ensureBackgrounds();ensureCombat();ensureSceneAssets();
  save(true);
  renderAll();
 }
@@ -873,7 +960,7 @@ function enter(room,create){
  document.body.classList.toggle('player',me.role!=='gm');
  $$('.gmOnly').forEach(el=>el.style.display=me.role==='gm'?'':'none');
  $('#tabBtnGm').style.display=me.role==='gm'?'':'none';
- ensureGmNotes();ensureBackgrounds();ensureCombat();lastRev=state._rev||0;
+ ensureGmNotes();ensureBackgrounds();ensureCombat();ensureSceneAssets();lastRev=state._rev||0;
  $('#gate').hidden=true; $('#gate').style.display='none';
  $('#app').hidden=false; $('#app').style.display='flex';
  $('#roomCode').textContent=room;
@@ -1168,6 +1255,87 @@ function renderInitBar(){
  next.disabled=!canPassTurn();next.title=canPassTurn()?'Passar para o próximo da ordem':'Só o mestre ou o jogador da vez pode passar';
  next.onclick=()=>passTurn();bar.appendChild(next);
 }
+
+function renderAssets(){
+ const layer=$('#assetLayer');if(!layer||!state)return;layer.innerHTML='';
+ ensureSceneAssets().forEach(a=>{
+  if(a.hidden&&me.role!=='gm')return;
+  const d=assetDef(a.kind),el=document.createElement('div');
+  el.className='sceneAsset'+(a.id===selectedAssetId?' sel':'')+(a.hidden?' ghostAsset':'');
+  el.dataset.id=a.id;el.title=(me.role==='gm'?a.label+' — arraste para mover; controles na aba Cena':a.label);
+  el.style.left=(a.x-a.w/2)+'px';el.style.top=(a.y-a.h/2)+'px';
+  el.style.width=a.w+'px';el.style.height=a.h+'px';el.style.transform='rotate('+a.rot+'deg)';
+  el.innerHTML='<div class="assetIcon" style="font-size:'+Math.max(24,Math.min(a.w,a.h)*.58)+'px">'+d.icon+'</div><div class="assetLabel">'+escapeHtml(a.label)+(a.hidden?' 👁‍🗨':'')+'</div>';
+  el.addEventListener('pointerdown',ev=>assetDown(ev,a.id));
+  layer.appendChild(el);
+ });
+ renderAssetControls();
+}
+function renderAssetControls(){
+ const box=$('#assetControls');if(!box)return;
+ const a=me.role==='gm'?selAsset():null;
+ box.hidden=!a;if(!a)return;
+ $('#assetSelName').textContent=assetDef(a.kind).icon+' '+a.label+(a.hidden?' (escondido dos jogadores)':'');
+ const size=Math.round(Math.max(a.w,a.h));
+ if(document.activeElement!==$('#assetSize'))$('#assetSize').value=size;
+ $('#assetSizeTxt').textContent=size+'px';
+ if(document.activeElement!==$('#assetRot'))$('#assetRot').value=a.rot;
+ $('#assetRotTxt').textContent=Math.round(a.rot)+'°';
+ $('#assetHidden').checked=!!a.hidden;
+}
+function selectAsset(id){
+ selectedAssetId=id||null;
+ renderAssets();
+ if(id&&me.role==='gm'){
+   const a=selAsset();
+   $('#hint').textContent='Asset selecionado: '+(a?a.label:'')+'. Arraste para mover; tamanho, giro e remoção estão na aba Cena.';
+ }
+}
+function addSceneAsset(kind,x,y){
+ if(me.role!=='gm'||!state)return null;
+ const d=assetDef(kind),a={id:uid(),kind,x:clamp(x??640,20,1260),y:clamp(y??360,20,700),w:d.w,h:d.h,rot:0,hidden:false,label:d.name};
+ ensureSceneAssets().push(a);selectedAssetId=a.id;
+ log('sys','🧰 Mestre colocou asset na cena: '+d.name+'.');
+ renderAssets();save();return a;
+}
+function assetDown(ev,id){
+ if(me.role!=='gm')return;
+ ev.preventDefault();ev.stopPropagation();
+ selectAsset(id);
+ const a=selAsset(),p=toWorld(ev);if(!a)return;
+ drag={kind:'asset',id,dx:a.x-p.x,dy:a.y-p.y,moved:false,sx:ev.clientX,sy:ev.clientY};
+ try{$('#stageWrap').setPointerCapture(ev.pointerId);}catch(e){}
+}
+function renderAssetLibrary(){
+ const box=$('#assetLib');if(!box)return;box.innerHTML='';
+ const cat=$('#assetCat')?$('#assetCat').value:'all';
+ SCENE_ASSETS.filter(d=>cat==='all'||d.cat===cat).forEach(d=>{
+  const b=document.createElement('button');b.type='button';
+  b.innerHTML='<span class="ai">'+d.icon+'</span>'+escapeHtml(d.name);
+  b.title='Arraste para o mapa ou toque para colocar no centro';
+  b.addEventListener('pointerdown',ev=>{
+   if(me.role!=='gm')return;
+   ev.preventDefault();
+   const ghost=document.createElement('div');ghost.className='assetGhost';ghost.textContent=d.icon;
+   ghost.style.left=ev.clientX+'px';ghost.style.top=ev.clientY+'px';document.body.appendChild(ghost);
+   const sx=ev.clientX,sy=ev.clientY;let moved=false;
+   const mv=e=>{if(Math.hypot(e.clientX-sx,e.clientY-sy)>7)moved=true;ghost.style.left=e.clientX+'px';ghost.style.top=e.clientY+'px';};
+   const up=e=>{
+    window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);ghost.remove();
+    const r=$('#stageWrap').getBoundingClientRect();
+    if(moved&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
+      const p=toWorld(e);addSceneAsset(d.kind,p.x,p.y);
+      if(window.innerWidth<=820)$('#side').classList.remove('open');
+    }else if(!moved){
+      addSceneAsset(d.kind,640,360);
+      $('#hint').textContent=d.name+' colocado no centro da cena. Arraste para posicionar.';
+    }
+   };
+   window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);
+  });
+  box.appendChild(b);
+ });
+}
 function renderTokens(){
  const layer=$('#tokenLayer');layer.innerHTML='';
  ensureCombat();const cur=state.combat.active?state.initiative[state.turn]:null;
@@ -1317,7 +1485,7 @@ function renderLog(){
 }
 function renderAll(){
  $('#mapImg').src=resolveAsset(state.map);
- renderGrid();renderTokens();renderFog();renderDraw();renderInit();renderLog();renderSheet();renderGmNotes();renderBackgrounds();
+ renderGrid();renderAssets();renderTokens();renderFog();renderDraw();renderInit();renderLog();renderSheet();renderGmNotes();renderBackgrounds();
 }
 function renderBackgrounds(){
  const box=$('#bgLib');if(!box)return;ensureBackgrounds();box.innerHTML='';
@@ -1396,6 +1564,15 @@ function renderSheet(){
  $('#sheetWill').value=sh?sh.will:'';$('#sheetWill').dataset.prev=sh?sh.will:'';$('#sheetWill').dataset.token=t?t.id:'';$('#sheetNotes').value=sh?sh.notes:'';
  $('#tokenHidden').checked=t?!!t.hidden:false;
  const canEdit=!!t&&canControlToken(t);
+ const photoPrev=$('#tokenPhotoPreview');
+ if(photoPrev)photoPrev.innerHTML=t&&t.img?'<img src="'+resolveAsset(t.img)+'" alt="">':escapeHtml(t?t.name.slice(0,1):'?');
+ const photoUp=$('#tokenPhotoUpload'),photoRm=$('#btnTokenPhotoRemove');
+ if(photoUp)photoUp.disabled=!canEdit;
+ if(photoRm)photoRm.disabled=!canEdit||!t||!t.img;
+ const photoTxt=$('#tokenPhotoTxt');
+ if(photoTxt)photoTxt.textContent=!t?'Selecione um token no mapa.':canEdit
+   ?(me.role==='gm'?'Mestre: troque ou remova a imagem deste token. O jogador dono também pode trocar a dele.':'Sua imagem: escolha do aparelho, recorte circular automático, compressão e sincronização para todos.')
+   :'🔒 Só o dono deste personagem ou o mestre pode trocar a imagem.';
  ['#sheetName','#sheetConcept','#sheetHp','#sheetHpMax','#sheetWill','#sheetNotes'].forEach(id=>{$(id).disabled=!canEdit;});
  $('#btnRollSheet').disabled=!canEdit;
  const ownerInput=$('#sheetOwner');if(ownerInput&&document.activeElement!==ownerInput)ownerInput.value=t?tokenOwnerName(t):'';
@@ -1474,7 +1651,7 @@ function tokenDown(ev,id){
 }
 const stage=$('#stageWrap');
 stage.addEventListener('pointerdown',ev=>{
- if(ev.target.closest('.token'))return;
+ if(ev.target.closest('.token')||ev.target.closest('.sceneAsset'))return;
  const p=toWorld(ev);
  if(tool==='ping'){fx('ping');spawnPing(p.x,p.y);log('sys','📍 '+me.name+' marcou um ponto no mapa.');save();return;}
  if(tool==='draw'){drag={kind:'draw',points:[[p.x,p.y]]};state.drawings.push({points:drag.points,color:me.role==='gm'?'#ff4654':'#37e0e6'});}
@@ -1490,6 +1667,11 @@ stage.addEventListener('pointermove',ev=>{
    if(Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)>4)drag.moved=true;
    const t=state.tokens.find(q=>q.id===drag.id);if(!t||!canControlToken(t))return;
    t.x=clamp(p.x+drag.dx,20,1260);t.y=clamp(p.y+drag.dy,20,700);renderTokens();
+ }
+ else if(drag.kind==='asset'){
+   if(Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)>4)drag.moved=true;
+   const a=state.sceneAssets.find(q=>q.id===drag.id);if(!a||me.role!=='gm')return;
+   a.x=clamp(p.x+drag.dx,20,1260);a.y=clamp(p.y+drag.dy,20,700);renderAssets();
  }
  else if(drag.kind==='draw'){drag.points.push([p.x,p.y]);renderDraw();}
  else if(drag.kind==='ruler'){
@@ -1512,6 +1694,11 @@ stage.addEventListener('pointerup',ev=>{
  }
  else if(drag.kind==='tokenView'){
    if(Math.hypot(ev.clientX-drag.sx,ev.clientY-drag.sy)<=6)selectToken(drag.id,true);
+ }
+ else if(drag.kind==='asset'){
+   const a=state.sceneAssets.find(q=>q.id===drag.id);
+   if(a&&drag.moved&&state.snap){const s=state.gridSize;a.x=Math.round(a.x/s)*s;a.y=Math.round(a.y/s)*s;}
+   renderAssets();if(drag.moved)save();
  }
  else if(drag.kind==='draw'){save();}
  else if(drag.kind==='ruler'){$('#rulerLabel').style.display='none';renderDraw();}
@@ -1599,6 +1786,78 @@ $('#mapUpload').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new 
   img.src=r.result;};
  r.readAsDataURL(f);e.target.value='';};
 $('#lockRoom').onchange=e=>{state.locked=e.target.checked;log('sys',state.locked?'Sala trancada pelo mestre.':'Sala destrancada.');save();};
+
+renderAssetLibrary();
+$('#assetCat').onchange=renderAssetLibrary;
+$('#assetSize').oninput=e=>{const a=selAsset();if(!a||me.role!=='gm')return;
+ const target=+e.target.value,base=Math.max(a.w,a.h),ratio=target/base;
+ a.w=clamp(Math.round(a.w*ratio),28,420);a.h=clamp(Math.round(a.h*ratio),28,420);
+ renderAssets();};
+$('#assetSize').onchange=()=>{if(me.role==='gm')save();};
+$('#assetRot').oninput=e=>{const a=selAsset();if(!a||me.role!=='gm')return;a.rot=+e.target.value;renderAssets();};
+$('#assetRot').onchange=()=>{if(me.role==='gm')save();};
+$('#assetHidden').onchange=e=>{const a=selAsset();if(!a||me.role!=='gm')return;a.hidden=e.target.checked;renderAssets();save();};
+$('#btnAssetRemove').onclick=()=>{const a=selAsset();if(!a||me.role!=='gm')return;
+ state.sceneAssets=state.sceneAssets.filter(q=>q.id!==a.id);selectedAssetId=null;
+ log('sys','🧰 Mestre removeu asset da cena: '+a.label+'.');renderAssets();save();};
+$('#btnAssetDup').onclick=()=>{const a=selAsset();if(!a||me.role!=='gm')return;
+ const b=JSON.parse(JSON.stringify(a));b.id=uid();b.x=clamp(b.x+48,20,1260);b.y=clamp(b.y+48,20,700);
+ state.sceneAssets.push(b);selectedAssetId=b.id;renderAssets();save();};
+$('#btnAssetFront').onclick=()=>{const a=selAsset();if(!a||me.role!=='gm')return;
+ state.sceneAssets=state.sceneAssets.filter(q=>q.id!==a.id);state.sceneAssets.push(a);renderAssets();save();};
+$('#btnAssetBack').onclick=()=>{const a=selAsset();if(!a||me.role!=='gm')return;
+ state.sceneAssets=state.sceneAssets.filter(q=>q.id!==a.id);state.sceneAssets.unshift(a);renderAssets();save();};
+/* imagem personalizada do token: recorte circular + compressão */
+function compressTokenImage(file){
+ return new Promise((resolve,reject)=>{
+  if(!file||!/^image\//.test(file.type))return reject(new Error('Escolha um arquivo de imagem.'));
+  if(file.size>15*1024*1024)return reject(new Error('Imagem grande demais (máx. 15 MB).'));
+  const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{
+   try{
+    const side=Math.min(img.naturalWidth,img.naturalHeight);
+    if(!side)throw new Error('Não consegui ler essa imagem.');
+    let size=256,quality=.84,out='';
+    for(let attempt=0;attempt<6;attempt++){
+      const c=document.createElement('canvas');c.width=size;c.height=size;
+      const ctx=c.getContext('2d');
+      ctx.fillStyle='#171111';ctx.fillRect(0,0,size,size);
+      ctx.drawImage(img,(img.naturalWidth-side)/2,0,side,side,0,0,size,size);
+      out=c.toDataURL('image/jpeg',quality);
+      if(out.length<=170000)break;
+      quality-=.14;if(quality<.45){size=Math.max(128,Math.round(size*.75));quality=.72;}
+    }
+    URL.revokeObjectURL(url);
+    if(!validTokenImage(out))throw new Error('A imagem continuou grande demais depois da compressão.');
+    resolve(out);
+   }catch(e){URL.revokeObjectURL(url);reject(e);}
+  };
+  img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Não consegui ler essa imagem.'));};
+  img.src=url;
+ });
+}
+$('#tokenPhotoUpload').onchange=async e=>{
+ const f=e.target.files[0],t=selToken();e.target.value='';
+ if(!f)return;
+ if(!t||!canControlToken(t)){alert('Selecione o seu personagem para trocar a imagem dele.');return;}
+ try{
+   $('#hint').textContent='Comprimindo imagem do token…';
+   const src=await compressTokenImage(f);
+   const cur=state.tokens.find(q=>q.id===t.id);
+   if(!cur||!canControlToken(cur))return;
+   cur.img=src;
+   log('sys','📷 '+me.name+' colocou imagem personalizada em '+cur.name+'.');
+   gmEvent('nota',cur.name,'imagem personalizada colocada por '+me.name+'.');
+   renderTokens();renderSheet();save();
+   $('#hint').textContent='Imagem de '+cur.name+' atualizada e sincronizada para a mesa.';
+ }catch(err){alert(err.message||'Não consegui usar essa imagem.');}
+};
+$('#btnTokenPhotoRemove').onclick=()=>{
+ const t=selToken();if(!t||!canControlToken(t)||!t.img)return;
+ const preset=presetForName(t.name);t.img=preset?preset.img:'';
+ log('sys','📷 '+me.name+' removeu a imagem personalizada de '+t.name+'.');
+ renderTokens();renderSheet();save();
+};
 const presetBox=$('#presets');
 PRESETS.forEach((p,i)=>{const b=document.createElement('button');b.textContent=(p.npc?'🔴 ':'🟢 ')+p.name;
  b.onclick=()=>{if(me.role!=='gm')return;const id=addPreset(i);selectToken(id,true);};presetBox.appendChild(b);});
@@ -1743,10 +2002,10 @@ function download(name,text){const a=document.createElement('a');
  a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));a.download=name;a.click();
  setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
 $('#btnExport').onclick=()=>{const out=JSON.parse(JSON.stringify(state));
- if(me.role!=='gm')delete out.gmNotes;
+ if(me.role!=='gm'){delete out.gmNotes;out.sceneAssets=(out.sceneAssets||[]).filter(a=>!a.hidden);}
  download('mesa-zeus-'+state.room+'.json',JSON.stringify(out,null,2));};
 $('#importFile').onchange=e=>{if(me.role!=='gm'){alert('Só o mestre importa o estado da sala.');e.target.value='';return;}const f=e.target.files[0];if(!f)return;const r=new FileReader();
- r.onload=()=>{try{const s=JSON.parse(r.result);s.room=state.room;state=normalizeStateAssets(s);ensureGmNotes();ensureBackgrounds();ensureCombat();selectedId=null;pickAttr=null;pickSkill=null;syncControls();renderAll();save();
+ r.onload=()=>{try{const s=JSON.parse(r.result);s.room=state.room;state=normalizeStateAssets(s);ensureGmNotes();ensureBackgrounds();ensureCombat();ensureSceneAssets();selectedId=null;selectedAssetId=null;pickAttr=null;pickSkill=null;syncControls();renderAll();save();
    log('sys','Estado importado por '+me.name+'.');}catch(err){alert('Arquivo inválido.');}};r.readAsText(f);};
 $('#btnCopy').onclick=async()=>{
  const base=(location.protocol==='http:'||location.protocol==='https:')?location.href.split('#')[0]:HOSTED_MESA_URL;
