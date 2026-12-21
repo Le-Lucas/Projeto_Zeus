@@ -376,7 +376,7 @@ input[type=range]{accent-color:var(--red)}
       <div class="row"><button id="btnExport" class="grow">Exportar estado</button><label class="grow gmOnly" style="text-align:center;border:1px solid var(--line);border-radius:6px;padding:8px;background:#241719;cursor:pointer">Importar<input type="file" id="importFile" accept=".json" hidden></label></div>
       <div class="cloudBox gmOnly" id="cloudBox">
         <h3>☁️ SALA NA CONTA ZEUS</h3>
-        <p class="small" id="cloudStatus">Conta opcional: sem configuração do Firebase, a sala continua salva neste aparelho e ao vivo pelo mestre.</p>
+        <p class="small" id="cloudStatus">Conta Zeus ativa (projeto zeus-mesa-virtual). Entre na conta na tela inicial para salvar/carregar a sala; sem conta, ela continua neste aparelho e ao vivo pelo mestre.</p>
         <div class="row"><button id="btnCloudSave" class="grow" disabled>Salvar sala na conta</button><button id="btnCloudLoad" class="grow" disabled>Carregar da conta</button></div>
       </div>
       <p class="small" id="presenceTxt">Presença: veja o rodapé — quem está online aparece ali com papel.</p>
@@ -2677,13 +2677,19 @@ window.addEventListener('beforeunload',()=>{
  if(bc&&state){try{bc.postMessage({type:'presence-leave',from:me.name,clientId,name:me.name,role:me.role,invite:inviteMode});}catch(e){}}
 });
 
-/* ===== Conta Zeus / Firebase (OPCIONAL, modo reserva) =====
-   Sem configuração válida abaixo, NADA muda: a mesa abre sem conta,
-   local/abas e PeerJS como hoje, e nenhum SDK é baixado.
-   Leandro: cole aqui o objeto firebaseConfig do seu projeto (guia em
-   firebase-conceito/GUIA-CRIAR-PROJETO-FIREBASE.md). É identificador
-   público do app, não é senha — quem protege são as regras do Firestore. */
-const ZEUS_FIREBASE_CONFIG=null; // ex.: {apiKey:"...",authDomain:"...",projectId:"...",appId:"..."}
+/* ===== Conta Zeus / Firebase (projeto zeus-mesa-virtual, 20/12/2026) =====
+   Conta continua OPCIONAL para jogar: sem login, a mesa abre sem conta,
+   local/abas e PeerJS como antes. A configuração abaixo é identificador
+   público do app, não é senha — quem protege são as regras do Firestore
+   (firebase-conceito/firestore.rules, publicadas no console). */
+const ZEUS_FIREBASE_CONFIG={
+  apiKey:"AIzaSyCV9eu-1NwkylPDth0dsNyelxgV7r1qc54",
+  authDomain:"zeus-mesa-virtual.firebaseapp.com",
+  projectId:"zeus-mesa-virtual",
+  storageBucket:"zeus-mesa-virtual.firebasestorage.app",
+  messagingSenderId:"29693440417",
+  appId:"1:29693440417:web:15433ee1c7d23add07dbe0"
+};
 const ZEUS_MIN_AGE=13;
 let fbApp=null,fbAuth=null,fbDb=null,fbUser=null,fbLoading=null;
 function zeusFirebaseConfigured(c){
@@ -2743,7 +2749,10 @@ function fbErr(e){
  if(c.includes('weak-password'))return 'Senha fraca: use pelo menos 6 caracteres.';
  if(c.includes('invalid-email'))return 'E-mail inválido.';
  if(c.includes('too-many-requests'))return 'Muitas tentativas. Aguarde um pouco e tente de novo.';
- if(c.includes('permission-denied'))return 'Sem permissão no banco. Confira as regras do Firestore do guia.';
+ if(c.includes('permission-denied'))return 'Sem permissão no banco ('+c+'). No console do Firebase: Firestore Database → Regras → colar as regras do guia e Publicar.';
+ if(c.includes('operation-not-allowed'))return 'Login por e-mail/senha ainda não ativado ('+c+'). No console do Firebase: Authentication → Sign-in method → E-mail/senha → ativar e Salvar.';
+ if(c.includes('unauthorized-domain'))return 'Domínio não autorizado ('+c+'). No console do Firebase: Authentication → Settings → Authorized domains → adicionar le-lucas.github.io.';
+ if(c.includes('network-request-failed'))return 'Sem conexão com o Firebase ('+c+'). Confira a internet e tente de novo.';
  return 'Não deu certo agora ('+(c||'erro')+'). A mesa continua funcionando sem conta.';
 }
 async function accountBusy(fn){try{await fn();}catch(e){zeusAlert(fbErr(e),'Conta Zeus','🔐');}finally{refreshAccountUI();}}
@@ -2754,8 +2763,15 @@ $('#btnAccountRegister').onclick=()=>accountBusy(async()=>{
  if(!(await zeusFirebaseInit()))return;
  const cred=await fbAuth.createUserWithEmailAndPassword(email,pass);
  // Perfil privado: só a própria conta lê (regras). Nunca exibido na mesa.
- await fbDb.collection('users').doc(cred.user.uid).set({
-   email,birthDate:birth,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+ // Se as regras ainda não estiverem publicadas, a conta já existe:
+ // avisar sem fingir que o cadastro inteiro falhou (login tenta de novo).
+ try{
+  await fbDb.collection('users').doc(cred.user.uid).set({
+    email,birthDate:birth,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+ }catch(e){
+  $('#accountPass').value='';
+  zeusAlert('Conta criada, mas o perfil privado não salvou: '+fbErr(e),'Conta Zeus','⚠️');return;
+ }
  $('#accountPass').value='';
  zeusAlert('Conta Zeus criada e sessão salva neste aparelho. Agora crie ou entre numa sala normalmente.','Conta Zeus','✅');
 });
@@ -2763,7 +2779,14 @@ $('#btnAccountLogin').onclick=()=>accountBusy(async()=>{
  const email=$('#accountEmail').value.trim().toLowerCase(),pass=$('#accountPass').value;
  if(!zeusEmailOk(email))throw{code:'auth/invalid-email'};
  if(!(await zeusFirebaseInit()))return;
- await fbAuth.signInWithEmailAndPassword(email,pass);
+ const cred=await fbAuth.signInWithEmailAndPassword(email,pass);
+ // Se a data de nascimento estiver preenchida e válida, garante o
+ // perfil privado (recupera cadastro cujo perfil falhou nas regras).
+ const birth=$('#accountBirth').value;
+ if(zeusAgeOk(birth)){
+  try{await fbDb.collection('users').doc(cred.user.uid).set(
+    {email,birthDate:birth},{merge:true});}catch(e){}
+ }
  $('#accountPass').value='';
 });
 $('#btnAccountReset').onclick=()=>accountBusy(async()=>{
