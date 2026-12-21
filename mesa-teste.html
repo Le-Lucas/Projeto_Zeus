@@ -353,6 +353,36 @@ h3:first-child{margin-top:0}
  .zeusModalCard{padding:20px}
 }
 
+
+/* sistemas TPK e sala própria */
+#systemModal{position:fixed;inset:0;z-index:90;background:rgba(5,3,3,.78);display:grid;place-items:center;padding:16px}
+#systemModal[hidden]{display:none!important}
+.systemCard{width:min(560px,100%);max-height:92dvh;overflow:auto;background:#171313;border:1px solid #3d3333;border-radius:18px;padding:26px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.systemCard h2{font-size:24px;margin-bottom:6px}.systemCard p{color:var(--mut);line-height:1.5}
+.systemOptions{display:grid;gap:12px;margin:18px 0}
+.systemOption{text-align:left;padding:18px;border-radius:14px;background:#1e1919;border:1px solid #3d3333;border-left:6px solid var(--red2)}
+.systemOption:hover{border-color:#6b4a4a}.systemOption b{display:block;font-size:20px;margin-bottom:3px}
+.systemOption span{display:block;color:var(--gold);font-weight:650;margin-bottom:5px}.systemOption small{color:var(--mut);font-size:14px;line-height:1.45}
+.systemOption.customOpt{border-left-color:var(--gold)}
+#customSystemName{width:100%;padding:13px;border-radius:11px;font-size:16px}
+#btnSystemPick{width:100%;margin:0 0 12px}
+body[data-system="tpk"]{--bg:#100c09;--panel:#1c1510;--panel2:#261b13;--red:#c8433c;--red2:#7d211c;--txt:#f0e4cf;--mut:#c2ad8d;--gold:#d9a441;--line:#4a3826;background:radial-gradient(circle at 50% 0,#2a1d12,#100c09 62%)}
+body[data-system="tpk"] h1,body[data-system="tpk"] h2,body[data-system="tpk"] h3,body[data-system="tpk"] h4,body[data-system="tpk"] .systemOption b{font-family:Georgia,'Times New Roman',serif;letter-spacing:.02em}
+body[data-system="tpk"] #top{background:linear-gradient(180deg,#241810,#17100b)}
+body[data-system="tpk"] button,body[data-system="tpk"] input,body[data-system="tpk"] select,body[data-system="tpk"] textarea{background:#241a12;border-color:#4a3826}
+body[data-system="tpk"] button.primary{background:#7d211c;border-color:#c8433c}
+body[data-system="custom"]{--red:#d9a441;--red2:#8a6420;--line:#4a4030}
+.altGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}
+.altField{display:grid;gap:5px;color:var(--mut);font-size:13px}.altField input,.altField select{width:100%}
+.altStats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.altStats span{border:1px solid var(--line);border-radius:999px;padding:6px 10px;background:rgba(0,0,0,.18)}
+.altTable{display:grid;grid-template-columns:1.35fr .8fr .65fr .65fr .75fr .9fr;gap:6px;align-items:center;margin:6px 0}
+.altTable input,.altTable select{width:100%;padding:7px}.altHead{color:var(--mut);font-size:12px}
+.altSkills{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px;margin:10px 0}
+.altCheck{display:flex;gap:7px;align-items:center}.altCheck input{width:auto}
+.altWarn{border:1px solid var(--gold);border-radius:10px;padding:10px;margin:12px 0;line-height:1.5;color:var(--txt)}
+.altRow{display:grid;grid-template-columns:1fr 76px auto;gap:6px;align-items:center}.altRow input{width:100%}
+#altSheet textarea{width:100%}#altSheet h4,#altDice h4{margin:18px 0 6px}
+@media(max-width:520px){.altTable{grid-template-columns:1.2fr .75fr .6fr .6fr .7fr .85fr;font-size:12px}.systemCard{padding:20px}}
 </style>
 </head>
 <body>
@@ -373,6 +403,7 @@ h3:first-child{margin-top:0}
     <button id="rolePlayer">🎭 Jogador</button>
   </div>
   <label class="small" id="onlineRow" style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="onlineOn" checked style="width:auto;margin:0"> Sala online</label>
+  <button id="btnSystemPick">Sistema: Projeto Zeus</button>
   <button class="primary big" id="btnCreate">Criar sala nova</button>
   <div class="row" id="gateDivider"><span class="small grow" style="text-align:center">ou entre numa sala</span></div>
   <input id="gateCode" placeholder="Código da sala (ex.: ZEUS42AB)" autocomplete="off" style="text-transform:uppercase">
@@ -391,6 +422,22 @@ h3:first-child{margin-top:0}
       <div class="row"><button id="btnAccountReset">Esqueci minha senha</button><button id="btnAccountLogout" hidden>Sair da conta</button></div>
     </div>
   </details>
+ </div>
+</div>
+
+
+<div id="systemModal" hidden>
+ <div class="systemCard" role="dialog" aria-modal="true" aria-labelledby="systemTitle">
+  <h2 id="systemTitle">Como você quer jogar?</h2>
+  <p>Escolha o sistema da sala. Conta, convite e segurança são os mesmos.</p>
+  <div class="systemOptions">
+   <button class="systemOption" data-system-choice="tpk"><b>TPK — Blood Combat</b><span>Eldanya, grimdark</span><small>Criação guiada, HP, Estamina, MP, RD, CD e dano calculados.</small></button>
+   <button class="systemOption" data-system-choice="zeus"><b>Projeto Zeus</b><span>Cidade Cinza, Storyteller</span><small>A mesa como está hoje, sem mudar nada.</small></button>
+   <div class="systemOption customOpt"><b>Sala própria</b><span>Seu sistema, suas regras</span><small>Atributos, recursos e dados que você mesmo define.</small>
+    <input id="customSystemName" placeholder="Nome do sistema (ex.: Meu RPG)" maxlength="60" style="margin-top:12px">
+    <button class="primary" data-system-choice="custom" style="width:100%;margin-top:10px">Criar sala própria</button></div>
+  </div>
+  <button id="btnSystemCancel" style="width:100%">Voltar</button>
  </div>
 </div>
 
@@ -527,7 +574,7 @@ h3:first-child{margin-top:0}
     <div class="tabPage" id="tab-sheet">
       <button class="sheetBack" id="btnSheetBack">← Voltar ao menu Cena / cenário</button>
       <h3 id="sheetTitle">Ficha</h3>
-      <p class="small">Toque num atributo e numa habilidade para montar a parada.</p>
+      <p class="small zeusSheetOnly">Toque num atributo e numa habilidade para montar a parada.</p>
       <div class="row"><input id="sheetName" class="grow" placeholder="Nome"><input id="sheetConcept" class="grow" placeholder="Conceito"></div>
       <div class="tokenPhoto" id="tokenPhotoBox">
         <div class="tokenPhotoPreview" id="tokenPhotoPreview">?</div>
@@ -539,7 +586,8 @@ h3:first-child{margin-top:0}
       </div>
       <div class="row"><label>Vitalidade</label><input type="number" id="sheetHp"><span>/</span><input type="number" id="sheetHpMax">
       <label>Vontade</label><input type="number" id="sheetWill" min="0" max="10"></div>
-      <section class="creationBox" id="creationBox">
+      <div id="altSheet" hidden></div>
+      <section class="creationBox zeusSheetOnly" id="creationBox">
         <h3>Criação Storyteller</h3>
         <p class="small" id="creationTxt">Pontuação básica definida: atributos 7/5/3, habilidades 13/9/5, virtudes 7. Sem ponto a torto e direito.</p>
         <div class="creationGrid">
@@ -557,10 +605,10 @@ h3:first-child{margin-top:0}
           <div class="row"><button id="btnReopenCreation" class="grow">Reabrir criação</button><button id="btnResetCreation" class="grow">Reiniciar pontos</button></div>
         </div>
       </section>
-      <h3>Atributos</h3><div class="attrGrid" id="attrs"></div>
-      <h3>Habilidades</h3><div class="attrGrid" id="skills"></div>
-      <h3>Virtudes</h3><div class="attrGrid" id="virtues"></div>
-      <div class="row"><span class="grow" id="poolTxt">Parada: 0 dados</span><button class="primary" id="btnRollSheet">🎲 Rolar parada</button></div>
+      <h3 class="zeusSheetOnly">Atributos</h3><div class="attrGrid zeusSheetOnly" id="attrs"></div>
+      <h3 class="zeusSheetOnly">Habilidades</h3><div class="attrGrid zeusSheetOnly" id="skills"></div>
+      <h3 class="zeusSheetOnly">Virtudes</h3><div class="attrGrid zeusSheetOnly" id="virtues"></div>
+      <div class="row zeusSheetOnly"><span class="grow" id="poolTxt">Parada: 0 dados</span><button class="primary" id="btnRollSheet">🎲 Rolar parada</button></div>
       <label class="small">Notas / vantagens do universo</label>
       <textarea id="sheetNotes" placeholder="Qualidades, defeitos, equipamentos, segredos..."></textarea>
       <p class="small" id="sheetLockTxt"></p>
@@ -570,18 +618,19 @@ h3:first-child{margin-top:0}
     </div>
 
     <div class="tabPage" id="tab-dice">
-      <h3>Dados Storyteller (d10)</h3>
-      <div class="row"><label>Parada</label><input type="number" id="dicePool" min="1" max="30" value="5">
+      <div id="altDice" hidden></div>
+      <h3 class="zeusDiceOnly">Dados Storyteller (d10)</h3>
+      <div class="row zeusDiceOnly"><label>Parada</label><input type="number" id="dicePool" min="1" max="30" value="5">
       <label>Dificuldade</label><input type="number" id="diceDiff" min="2" max="10" value="6"></div>
-      <div class="row"><label><input type="checkbox" id="cfgCancel" checked> 1 cancela sucesso</label>
+      <div class="row zeusDiceOnly"><label><input type="checkbox" id="cfgCancel" checked> 1 cancela sucesso</label>
       <label><input type="checkbox" id="cfgExplode"> 10 explode</label>
       <label><input type="checkbox" id="cfgBotch" checked> Falha crítica</label></div>
-      <div class="row gmOnly"><label><input type="checkbox" id="secretRoll"> Rolagem secreta (só mestre)</label></div>
-      <button class="primary" id="btnRoll" style="width:100%;padding:14px;font-size:16px">🎲 Rolar</button>
-      <div class="row"><button id="btnReroll" class="grow">Repetir última</button><button id="btnRollPlus" class="grow">Rolar com +1 dado</button></div>
-      <div class="diceFaces" id="diceFaces"></div>
-      <div id="diceResult"></div>
-      <p class="small">Dificuldade e regras ficam salvas na sala.</p>
+      <div class="row gmOnly zeusDiceOnly"><label><input type="checkbox" id="secretRoll"> Rolagem secreta (só mestre)</label></div>
+      <button class="primary zeusDiceOnly" id="btnRoll" style="width:100%;padding:14px;font-size:16px">🎲 Rolar</button>
+      <div class="row zeusDiceOnly"><button id="btnReroll" class="grow">Repetir última</button><button id="btnRollPlus" class="grow">Rolar com +1 dado</button></div>
+      <div class="diceFaces zeusDiceOnly" id="diceFaces"></div>
+      <div id="diceResult" class="zeusDiceOnly"></div>
+      <p class="small zeusDiceOnly">Dificuldade e regras ficam salvas na sala.</p>
     </div>
 
     <div class="tabPage" id="tab-init">
@@ -881,6 +930,465 @@ const FX_OK=new Set(['dice','success','fail','botch','ping','damage','heal','ite
 const str=(v,max)=>String(v==null?'':v).slice(0,max||200);
 const num=(v,fb,a,b)=>{const n=+v;return Number.isFinite(n)?clamp(n,a,b):fb;};
 function validMapImage(v){return !!(v&&typeof v==='string'&&(ASSETS[v]||(v.length<=900000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v))));}
+
+/* ===== Sistemas: TPK (Eldanya) e sala própria =====
+   A mesa, conta, convite, tokens, assets, turnos e segurança são os
+   mesmos; mudam ficha, dados e tema. O mestre hospedeiro continua
+   validando criação, recursos e rolagens de jogador. */
+const TPK_ATTRS=['FOR','DES','VIG','INT','SAB','CAR'];
+const TPK_ATTR_NAMES={FOR:'Força',DES:'Destreza',VIG:'Vigor',INT:'Inteligência',SAB:'Sabedoria',CAR:'Carisma'};
+const TPK_MATRIX=[17,15,13,12,11,10];
+const TPK_RACES={
+ humano:{name:'Humano',move:9,bonus:'humano'},
+ elfo:{name:'Elfo',move:9,bonus:['INT','DES']},
+ anao:{name:'Anão',move:9,bonus:['VIG','SAB']},
+ orc:{name:'Orc',move:9,bonus:['FOR','SAB']},
+ goblin:{name:'Goblin',move:6,bonus:'goblin'},
+ halfling:{name:'Halfling',move:6,bonus:['CAR','DES']},
+ gnomo:{name:'Gnomo',move:6,bonus:['INT','CAR']},
+ 'meio-elfo':{name:'Meio-Elfo',move:9,bonus:['CAR','DES'],extraSkill:1},
+ 'meio-orc':{name:'Meio-Orc',move:9,bonus:['FOR','VIG']},
+ 'meio-goblin':{name:'Meio-Goblin',move:9,bonus:['INT','DES']}};
+const TPK_CLASSES={
+ arcano:{name:'Arcano',dv:4,est:1,mpBase:4,mpAttr:'INT',skills:5,key:'INT',paths:['Arquimago','Guerreiro Arcano']},
+ barbaro:{name:'Bárbaro',dv:12,est:4,mpBase:null,skills:3,key:'FOR',paths:['Caminho Primitivo','Caminho Místico']},
+ clerigo:{name:'Clérigo',dv:8,est:2,mpBase:2,mpAttr:'SAB',skills:4,key:'SAB',paths:['Guerreiro Santo','Sacerdócio']},
+ druida:{name:'Druida',dv:6,est:3,mpBase:2,mpAttr:'SAB',skills:4,key:'SAB',paths:['Ermitão','Fera Primordial']},
+ guerreiro:{name:'Guerreiro',dv:10,est:3,mpBase:null,skills:3,key:'FOR',paths:['Caminho da Guerra','Caminho do Soldado']},
+ ladino:{name:'Ladino',dv:6,est:2,mpBase:null,skills:7,key:'DES',paths:['Assassino','Espião']}};
+const TPK_SKILLS=[['Atletismo','FOR'],['Atuação','CAR'],['Bisbilhotar','CAR'],['Cavalgar','DES'],['Conhecimento','INT'],['Cura','SAB'],['Diplomacia','CAR'],['Enganação','CAR'],['Furtividade','DES'],['Iniciativa','DES'],['Intimidação','CAR'],['Intuição','SAB'],['Ladinagem','DES'],['Mistérios','INT'],['Ofício','INT'],['Percepção','SAB'],['Sobrevivência','SAB']];
+const TPK_APTS=[['corpo','Corpo a Corpo','FOR'],['pontaria','Pontaria','DES'],['conjuracao','Conjuração',null]];
+function tpkMod(v){return Math.floor(((+v||10)-10)/2);}
+function defaultTpk(finalized=false){
+ return {level:1,race:'humano',cls:'guerreiro',path:'Caminho da Guerra',
+  matrix:{FOR:17,DES:15,VIG:13,INT:12,SAB:11,CAR:10},
+  racial:{FOR:0,DES:0,VIG:0,INT:0,SAB:0,CAR:0},racialTalent:false,
+  levelPts:{FOR:0,DES:0,VIG:0,INT:0,SAB:0,CAR:0},
+  magicBonus:{FOR:0,DES:0,VIG:0,INT:0,SAB:0,CAR:0},
+  aptPts:{corpo:2,pontaria:1,conjuracao:1},trained:[],talents:'',
+  estCur:null,mpCur:null,rdArmor:0,rdNatural:0,rdMagic:0,rdActive:0,armorPenalty:0,
+  weapon:'Arma',weaponDice:'1d8',weaponApt:'corpo',weaponBonus:0,damageBonus:0,crit:20,
+  finalized:!!finalized,free:false};}
+function sanitizeTpk(raw){
+ const d=defaultTpk(false);if(!raw||typeof raw!=='object')return d;
+ d.level=Math.round(num(raw.level,1,1,20));
+ d.race=TPK_RACES[raw.race]?raw.race:'humano';
+ d.cls=TPK_CLASSES[raw.cls]?raw.cls:'guerreiro';
+ d.path=TPK_CLASSES[d.cls].paths.includes(raw.path)?raw.path:TPK_CLASSES[d.cls].paths[0];
+ TPK_ATTRS.forEach(k=>{
+   d.matrix[k]=Math.round(num(raw.matrix&&raw.matrix[k],d.matrix[k],1,30));
+   d.racial[k]=Math.round(num(raw.racial&&raw.racial[k],0,0,4));
+   d.levelPts[k]=Math.round(num(raw.levelPts&&raw.levelPts[k],0,0,20));
+   d.magicBonus[k]=Math.round(num(raw.magicBonus&&raw.magicBonus[k],0,-10,20));});
+ d.racialTalent=!!raw.racialTalent;
+ ['corpo','pontaria','conjuracao'].forEach(k=>d.aptPts[k]=Math.round(num(raw.aptPts&&raw.aptPts[k],d.aptPts[k],0,30)));
+ d.trained=Array.isArray(raw.trained)?[...new Set(raw.trained.filter(s=>TPK_SKILLS.some(q=>q[0]===s)))].slice(0,30):[];
+ d.talents=str(raw.talents||'',2000);
+ d.estCur=raw.estCur==null?null:Math.round(num(raw.estCur,0,0,999));
+ d.mpCur=raw.mpCur==null?null:Math.round(num(raw.mpCur,0,0,999));
+ ['rdArmor','rdNatural','rdMagic','rdActive'].forEach(k=>d[k]=Math.round(num(raw[k],0,0,60)));
+ d.armorPenalty=Math.round(num(raw.armorPenalty,0,-12,0));
+ d.weapon=str(raw.weapon||'Arma',60);d.weaponDice=/^\d{1,2}d\d{1,3}$/.test(raw.weaponDice||'')?raw.weaponDice:'1d8';
+ d.weaponApt=['corpo','pontaria','conjuracao'].includes(raw.weaponApt)?raw.weaponApt:'corpo';
+ d.weaponBonus=Math.round(num(raw.weaponBonus,0,-20,40));
+ d.damageBonus=Math.round(num(raw.damageBonus,0,-20,80));
+ d.crit=Math.round(num(raw.crit,20,15,20));
+ d.finalized=!!raw.finalized;d.free=!!raw.free;
+ return d;}
+function tpkCalc(sh){
+ const t=sanitizeTpk(sh&&sh.tpk),cls=TPK_CLASSES[t.cls],race=TPK_RACES[t.race];
+ const attrs={},mods={};
+ TPK_ATTRS.forEach(k=>{attrs[k]=t.matrix[k]+t.racial[k]+t.levelPts[k]+t.magicBonus[k];mods[k]=tpkMod(attrs[k]);});
+ let dv=cls.dv,estBase=cls.est;
+ if(t.cls==='arcano'&&t.path==='Guerreiro Arcano'){dv=8;estBase=3;}
+ if(t.cls==='clerigo'&&t.path==='Guerreiro Santo')estBase=3;
+ if(t.cls==='druida'&&t.path==='Fera Primordial'){dv=10;estBase=4;}
+ const hpMax=Math.max(1,dv+mods.VIG+(t.level-1)*(dv/2+mods.VIG));
+ const estMax=Math.max(0,estBase+tpkMod(t.matrix.VIG+t.racial.VIG)+(t.level-1));
+ const mpMax=cls.mpBase==null?0:Math.max(0,cls.mpBase+tpkMod(t.matrix[cls.mpAttr]+t.racial[cls.mpAttr])+(t.level-1));
+ const milestones=[5,10,15,20].filter(l=>t.level>=l).length;
+ const apt={};
+ TPK_APTS.forEach(([k,,attr])=>{const a=k==='conjuracao'?cls.key:attr;apt[k]=t.aptPts[k]+Math.floor(t.level/2)+mods[a];});
+ const innate={Fortitude:2+t.level+mods.VIG+milestones,Reflexos:2+t.level+mods.DES+milestones+t.armorPenalty,Vontade:2+t.level+mods.SAB+milestones};
+ const skills={};
+ TPK_SKILLS.forEach(([name,attr])=>{skills[name]=(t.trained.includes(name)?2+t.level:Math.floor(t.level/2))+mods[attr]+(name==='Furtividade'&&t.race==='meio-goblin'?2:0)+(['Atletismo','Furtividade','Cavalgar','Ladinagem'].includes(name)?t.armorPenalty:0);});
+ const rdCap=Math.floor(t.level/2)+1;
+ const rd=t.rdArmor+Math.min(rdCap,t.rdNatural+t.rdMagic+t.rdActive);
+ return {t,cls,race,attrs,mods,dv,hpMax,estMax,mpMax,milestones,apt,innate,skills,rdCap,rd,
+  cdMagia:10+apt.conjuracao,cdCaminho:10+t.level+mods[cls.key],move:race.move};}
+function tpkCreationCheck(sh){
+ const c=tpkCalc(sh),t=c.t,hard=[],missing=[];
+ const vals=TPK_ATTRS.map(k=>t.matrix[k]).sort((a,b)=>b-a);
+ if(JSON.stringify(vals)!==JSON.stringify(TPK_MATRIX))hard.push('Matriz de atributos precisa ser 17, 15, 13, 12, 11 e 10, um valor em cada atributo.');
+ const race=TPK_RACES[t.race];
+ if(race.bonus==='humano'){
+   const sum=TPK_ATTRS.reduce((s,k)=>s+t.racial[k],0);
+   if(t.racialTalent){if(sum)hard.push('Humano com talento livre não recebe bônus racial de atributo.');}
+   else if(sum!==2||TPK_ATTRS.some(k=>t.racial[k]>1))missing.push('Herança Humana: +1 em dois atributos ou talento livre.');
+ }else if(race.bonus==='goblin'){
+   if(t.racialTalent){if(TPK_ATTRS.some(k=>t.racial[k]))hard.push('Goblin com talento livre não recebe +2 em Destreza.');}
+   else if(!(t.racial.DES===2&&TPK_ATTRS.every(k=>k==='DES'||!t.racial[k])))missing.push('Goblin: +2 em Destreza ou talento livre.');
+ }else{
+   const ok=race.bonus.some(k=>t.racial[k]===2&&TPK_ATTRS.every(q=>q===k||!t.racial[q]));
+   if(!ok)missing.push('Bônus racial: +2 em '+race.bonus.map(k=>TPK_ATTR_NAMES[k]).join(' ou ')+'.');
+   if(t.racialTalent)hard.push('Talento livre racial é só para Humano e Goblin.');
+ }
+ const levelBudget=Math.floor(t.level/2);
+ const levelUsed=TPK_ATTRS.reduce((s,k)=>s+t.levelPts[k],0);
+ if(levelUsed>levelBudget)hard.push('Pontos de atributo por nível: '+levelUsed+'/'+levelBudget+'.');
+ else if(levelUsed<levelBudget)missing.push('Distribua os pontos de atributo dos níveis pares: '+levelUsed+'/'+levelBudget+'.');
+ TPK_ATTRS.forEach(k=>{const natural=t.matrix[k]+t.racial[k]+t.levelPts[k];
+   if(natural>20)hard.push(TPK_ATTR_NAMES[k]+' natural passou de 20; acima disso só bônus mágico.');});
+ const aptBudget=4+Math.floor(t.level/2);
+ const aptUsed=Object.values(t.aptPts).reduce((s,v)=>s+v,0);
+ if(Object.values(t.aptPts).some(v=>v<1))hard.push('Cada Aptidão começa com pelo menos 1 ponto.');
+ if(aptUsed>aptBudget)hard.push('Pontos de Aptidão: '+aptUsed+'/'+aptBudget+'.');
+ else if(aptUsed<aptBudget)missing.push('Distribua os pontos de Aptidão: '+aptUsed+'/'+aptBudget+'.');
+ const skillBudget=Math.max(0,c.cls.skills+c.mods.INT+c.milestones+(race.extraSkill||0));
+ if(t.trained.length>skillBudget)hard.push('Perícias treinadas: '+t.trained.length+'/'+skillBudget+'.');
+ else if(t.trained.length<skillBudget)missing.push('Escolha as perícias treinadas: '+t.trained.length+'/'+skillBudget+'.');
+ const talentBudget=1+Math.floor(t.level/2)+(t.racialTalent?1:0);
+ const talentCount=t.talents.split(/\n|;/).map(s=>s.trim()).filter(Boolean).length;
+ if(talentCount>talentBudget)hard.push('Talentos: '+talentCount+'/'+talentBudget+'.');
+ else if(talentCount<talentBudget)missing.push('Liste os talentos, um por linha: '+talentCount+'/'+talentBudget+'.');
+ return {hard,missing,complete:!hard.length&&!missing.length,aptBudget,skillBudget,talentBudget,levelBudget,calc:c};}
+function defaultCustom(finalized=false){
+ return {attrs:[{name:'Força',value:3},{name:'Destreza',value:3},{name:'Mente',value:3},{name:'Presença',value:3}],
+  resources:[{name:'Vida',cur:10,max:10},{name:'Energia',cur:5,max:5}],
+  dice:'1d20',finalized:!!finalized,free:false};}
+function sanitizeCustom(raw){
+ const d=defaultCustom(false);if(!raw||typeof raw!=='object')return d;
+ if(Array.isArray(raw.attrs)&&raw.attrs.length)d.attrs=raw.attrs.slice(0,16).map(a=>({name:str(a&&a.name||'Atributo',40)||'Atributo',value:Math.round(num(a&&a.value,0,-99,999))}));
+ if(Array.isArray(raw.resources)&&raw.resources.length)d.resources=raw.resources.slice(0,10).map(r=>{const max=Math.round(num(r&&r.max,10,0,9999));return{name:str(r&&r.name||'Recurso',40)||'Recurso',max,cur:Math.round(num(r&&r.cur,max,-999,9999))};});
+ d.dice=/^\d{1,2}d\d{1,3}([+-]\d{1,3})?$/.test(String(raw.dice||'').replace(/\s/g,''))?String(raw.dice).replace(/\s/g,''):'1d20';
+ d.finalized=!!raw.finalized;d.free=!!raw.free;return d;}
+function systemOf(){return state&&['tpk','custom'].includes(state.system)?state.system:'zeus';}
+function systemLabel(){const s=systemOf();return s==='tpk'?'TPK — Blood Combat':s==='custom'?(state.systemName||'Sala própria'):'Projeto Zeus';}
+function parseDiceExpr(expr){
+ const m=String(expr||'').trim().match(/^(\d{1,2})d(\d{1,3})([+-]\d{1,3})?$/i);
+ if(!m)return null;const n=clamp(+m[1],1,50),faces=clamp(+m[2],2,1000),bonus=m[3]?+m[3]:0;
+ return {n,faces,bonus};}
+function rollExpr(expr,extraBonus=0){
+ const p=parseDiceExpr(expr);if(!p)return null;
+ const dice=[];for(let i=0;i<p.n;i++)dice.push(1+Math.floor(Math.random()*p.faces));
+ return {dice,total:dice.reduce((s,v)=>s+v,0)+p.bonus+extraBonus,expr:p.n+'d'+p.faces+(p.bonus?(p.bonus>0?'+':'')+p.bonus:'')};}
+function altSheetOf(t){return t&&state.sheets[t.id]?state.sheets[t.id]:null;}
+function altCanEdit(t,sh){
+ if(!t||!canControlToken(t))return false;
+ const d=systemOf()==='tpk'?sh.tpk:sh.custom;
+ return me.role==='gm'||!d||!d.finalized||d.free;}
+function applySystemUI(){
+ if(!state)return;const sys=systemOf();
+ document.body.dataset.system=sys;
+ const logo=document.querySelector('#top .logo'),sub=document.querySelector('#top .sub');
+ if(logo)logo.textContent=sys==='tpk'?'✠':sys==='custom'?'◆':'Z';
+ if(sub)sub.textContent=sys==='tpk'?'TPK — Blood Combat · Eldanya':sys==='custom'?(state.systemName||'Sala própria'):'Mesa Virtual Zeus';
+ document.title=sys==='tpk'?'TPK — Blood Combat · Mesa Virtual':sys==='custom'?(state.systemName||'Sala própria')+' · Mesa Virtual':'Projeto Zeus — Mesa Virtual';
+ const alt=sys!=='zeus';
+ document.querySelectorAll('.zeusSheetOnly').forEach(el=>el.hidden=alt);
+ document.querySelectorAll('.zeusDiceOnly').forEach(el=>el.hidden=alt);
+ const altSheet=$('#altSheet'),altDice=$('#altDice');
+ if(altSheet)altSheet.hidden=!alt;
+ if(altDice)altDice.hidden=!alt;
+ const presets=$('#presets');if(presets)presets.hidden=alt;
+ const mapSel=$('#mapSel');
+ if(mapSel&&mapSel.options.length>=3){
+   mapSel.options[0].textContent=sys==='tpk'?'Eldanya — ruínas':sys==='custom'?'Cenário 1':'Baixa Luz';
+   mapSel.options[1].textContent=sys==='tpk'?'Eldanya — fortaleza':sys==='custom'?'Cenário 2':'Alta Cúpula';
+   mapSel.options[2].textContent=sys==='tpk'?'Eldanya — masmorra':sys==='custom'?'Cenário 3':'Setor 7 / Biolab';}
+ const initBtn=$('#btnInitFromTokens');
+ if(initBtn)initBtn.textContent=sys==='tpk'?'🎲 Rolar dos tokens (d20+Iniciativa)':sys==='custom'?'🎲 Rolar dos tokens (d20+iniciativa)':'🎲 Rolar dos tokens (1d10+Prontidão)';
+ const eyebrow=document.querySelector('.zeusModalEyebrow');
+ if(eyebrow)eyebrow.textContent=systemLabel();
+}
+function altField(label,inner){return '<label class="altField"><span>'+escapeHtml(label)+'</span>'+inner+'</label>';}
+function altNum(path,val,min,max,dis,step){return '<input type="number" data-alt="'+path+'" value="'+val+'" min="'+min+'" max="'+max+'" '+(step?'step="'+step+'" ':'')+(dis?'disabled':'')+'>';}
+function altSel(path,val,opts,dis){return '<select data-alt="'+path+'" '+(dis?'disabled':'')+'>'+opts.map(([v,l])=>'<option value="'+escapeHtml(v)+'"'+(String(v)===String(val)?' selected':'')+'>'+escapeHtml(l)+'</option>').join('')+'</select>';}
+function renderAltSheet(){
+ const box=$('#altSheet');if(!box||!state)return;
+ const sys=systemOf();if(sys==='zeus'){box.innerHTML='';return;}
+ const t=selToken(),sh=altSheetOf(t);
+ if(!t||!sh){box.innerHTML='<p class="small">Selecione um token no mapa.</p>';return;}
+ const canEdit=altCanEdit(t,sh),dis=!canEdit;
+ if(sys==='custom'){
+   const c=sanitizeCustom(sh.custom);sh.custom=c;
+   box.innerHTML='<h3>'+escapeHtml(state.systemName||'Sala própria')+'</h3>'+
+    '<p class="small">'+(c.finalized&&!c.free?'Ficha finalizada: estrutura travada para o jogador; recursos continuam editáveis.':'Defina atributos e recursos do seu sistema. Finalize para travar a estrutura.')+'</p>'+
+    '<h4>Atributos</h4><div class="altGrid">'+c.attrs.map((a,i)=>
+      '<div class="altRow"><input data-alt="custom.attrs.'+i+'.name" value="'+escapeHtml(a.name)+'" '+(dis?'disabled':'')+'>'+altNum('custom.attrs.'+i+'.value',a.value,-99,999,dis)+
+      '<button data-alt-act="delAttr" data-i="'+i+'" '+(dis?'disabled':'')+'>✕</button></div>').join('')+'</div>'+
+    '<button data-alt-act="addAttr" '+(dis?'disabled':'')+'>+ Atributo</button>'+
+    '<h4>Recursos</h4><div class="altGrid">'+c.resources.map((r,i)=>
+      '<div class="altRow"><input data-alt="custom.resources.'+i+'.name" value="'+escapeHtml(r.name)+'" '+(dis?'disabled':'')+'>'+
+      altNum('custom.resources.'+i+'.cur',r.cur,-999,9999,!canControlToken(t))+'<span>/</span>'+altNum('custom.resources.'+i+'.max',r.max,0,9999,dis)+
+      '<button data-alt-act="delRes" data-i="'+i+'" '+(dis?'disabled':'')+'>✕</button></div>').join('')+'</div>'+
+    '<button data-alt-act="addRes" '+(dis?'disabled':'')+'>+ Recurso</button>'+
+    '<div class="altGrid">'+altField('Dado padrão','<input data-alt="custom.dice" value="'+escapeHtml(c.dice)+'" '+(dis?'disabled':'')+'>')+'</div>'+
+    altCreationButtons(c,canEdit,true);
+   return;}
+ const calc=tpkCalc(sh),d=calc.t,check=tpkCreationCheck(sh);
+ if(d.estCur==null)d.estCur=calc.estMax;
+ if(d.mpCur==null)d.mpCur=calc.mpMax;
+ const resDis=!canControlToken(t);
+ box.innerHTML='<h3>TPK — Blood Combat</h3>'+
+  '<div class="altStats"><span>HP <b>'+t.hp+'/'+calc.hpMax+'</b></span><span>Estamina <b>'+d.estCur+'/'+calc.estMax+'</b></span><span>MP <b>'+d.mpCur+'/'+calc.mpMax+'</b></span><span>RD <b>'+calc.rd+'</b></span><span>CD magia <b>'+calc.cdMagia+'</b></span><span>Desloc. <b>'+calc.move+' m</b></span></div>'+
+  '<div class="altGrid">'+
+   altField('Nível',altNum('tpk.level',d.level,1,20,dis))+
+   altField('Raça',altSel('tpk.race',d.race,Object.entries(TPK_RACES).map(([v,r])=>[v,r.name]),dis))+
+   altField('Classe',altSel('tpk.cls',d.cls,Object.entries(TPK_CLASSES).map(([v,r])=>[v,r.name]),dis))+
+   altField('Caminho',altSel('tpk.path',d.path,calc.cls.paths.map(p=>[p,p]),dis))+
+  '</div>'+
+  '<label class="altCheck"><input type="checkbox" data-alt="tpk.racialTalent" '+(d.racialTalent?'checked ':'')+(dis?'disabled':'')+'> Talento livre racial (Humano/Goblin)</label>'+
+  '<h4>Atributos — matriz 17, 15, 13, 12, 11, 10</h4>'+
+  '<div class="altTable altHead"><span>Atributo</span><span>Matriz</span><span>Raça</span><span>Nível</span><span>Mágico</span><span>Total</span></div>'+
+  TPK_ATTRS.map(k=>'<div class="altTable"><span><b>'+k+'</b> '+TPK_ATTR_NAMES[k]+'</span>'+
+    altSel('tpk.matrix.'+k,d.matrix[k],TPK_MATRIX.map(v=>[v,v]),dis)+
+    altNum('tpk.racial.'+k,d.racial[k],0,2,dis)+
+    altNum('tpk.levelPts.'+k,d.levelPts[k],0,10,dis)+
+    altNum('tpk.magicBonus.'+k,d.magicBonus[k],-10,20,dis)+
+    '<b>'+calc.attrs[k]+' ('+(calc.mods[k]>=0?'+':'')+calc.mods[k]+')</b></div>').join('')+
+  '<p class="small">20 é o máximo natural (+5). Acima de 20, só bônus mágico; o modificador sobe +1 a cada número par.</p>'+
+  '<h4>Aptidões — pontos '+Object.values(d.aptPts).reduce((s,v)=>s+v,0)+'/'+check.aptBudget+'</h4><div class="altGrid">'+
+   TPK_APTS.map(([k,label])=>altField(label+' '+(calc.apt[k]>=0?'+':'')+calc.apt[k]+' · pontos',altNum('tpk.aptPts.'+k,d.aptPts[k],1,20,dis))).join('')+'</div>'+
+  '<div class="altStats"><span>Fortitude <b>+'+calc.innate.Fortitude+'</b></span><span>Reflexos <b>+'+calc.innate.Reflexos+'</b></span><span>Vontade <b>+'+calc.innate.Vontade+'</b></span><span>CD Caminho <b>'+calc.cdCaminho+'</b></span></div>'+
+  '<h4>Perícias treinadas '+d.trained.length+'/'+check.skillBudget+'</h4><div class="altSkills">'+
+   TPK_SKILLS.map(([name,attr])=>'<label class="altCheck"><input type="checkbox" data-alt-skill="'+escapeHtml(name)+'" '+(d.trained.includes(name)?'checked ':'')+(dis?'disabled':'')+'> '+escapeHtml(name)+' <b>'+(calc.skills[name]>=0?'+':'')+calc.skills[name]+'</b> <span class="small">'+attr+'</span></label>').join('')+'</div>'+
+  '<h4>Talentos — um por linha ('+d.talents.split(/\n|;/).map(s=>s.trim()).filter(Boolean).length+'/'+check.talentBudget+')</h4>'+
+  '<textarea data-alt="tpk.talents" rows="4" placeholder="Um talento por linha" '+(dis?'disabled':'')+'>'+escapeHtml(d.talents)+'</textarea>'+
+  '<h4>Recursos e RD</h4><div class="altGrid">'+
+   altField('Estamina atual',altNum('tpk.estCur',d.estCur,0,999,resDis))+
+   altField('MP atual',altNum('tpk.mpCur',d.mpCur,0,999,resDis))+
+   altField('RD Armadura',altNum('tpk.rdArmor',d.rdArmor,0,60,dis))+
+   altField('RD Natural',altNum('tpk.rdNatural',d.rdNatural,0,60,dis))+
+   altField('RD Mágica',altNum('tpk.rdMagic',d.rdMagic,0,60,dis))+
+   altField('RD Ativa',altNum('tpk.rdActive',d.rdActive,0,60,dis))+
+   altField('Penalidade de armadura',altNum('tpk.armorPenalty',d.armorPenalty,-12,0,dis))+
+  '</div><p class="small">Teto de RD Natural + Mágica + Ativa neste nível: '+calc.rdCap+' (metade do nível + 1). Armadura fica fora do teto. RD total: '+calc.rd+'.</p>'+
+  '<h4>Arma</h4><div class="altGrid">'+
+   altField('Nome','<input data-alt="tpk.weapon" value="'+escapeHtml(d.weapon)+'" '+(dis?'disabled':'')+'>')+
+   altField('Dano','<input data-alt="tpk.weaponDice" value="'+escapeHtml(d.weaponDice)+'" placeholder="2d6" '+(dis?'disabled':'')+'>')+
+   altField('Aptidão',altSel('tpk.weaponApt',d.weaponApt,TPK_APTS.map(([v,l])=>[v,l]),dis))+
+   altField('Bônus de ataque',altNum('tpk.weaponBonus',d.weaponBonus,-20,40,dis))+
+   altField('Bônus de dano extra',altNum('tpk.damageBonus',d.damageBonus,-20,80,dis))+
+   altField('Crítico a partir de',altNum('tpk.crit',d.crit,15,20,dis))+
+  '</div>'+
+  (check.hard.length||check.missing.length?'<div class="altWarn">'+[...check.hard,...check.missing].map(escapeHtml).join('<br>')+'</div>':'<p class="small">Criação completa e dentro das regras.</p>')+
+  altCreationButtons(d,canEdit,check.complete);
+}
+function altCreationButtons(d,canEdit,complete){
+ const gm=me.role==='gm';
+ return '<div class="row" style="margin-top:12px"><button class="primary grow" data-alt-act="finalize" '+(!canEdit||d.finalized||!complete?'disabled':'')+'>'+(d.finalized?'✓ Criação finalizada':'✓ Finalizar criação')+'</button></div>'+
+  (gm?'<div class="row"><button class="grow" data-alt-act="reopen">Reabrir criação</button><label class="altCheck"><input type="checkbox" data-alt="freeToggle" '+(d.free?'checked':'')+'> Edição livre</label></div>':'');}
+function setAltPath(obj,path,value){
+ const parts=path.split('.');let cur=obj;
+ for(let i=0;i<parts.length-1;i++){cur=cur[parts[i]];if(cur==null)return;}
+ cur[parts[parts.length-1]]=value;}
+function altSheetChanged(t,sh){
+ if(systemOf()==='tpk'){
+   sh.tpk=sanitizeTpk(sh.tpk);
+   if(!TPK_CLASSES[sh.tpk.cls].paths.includes(sh.tpk.path))sh.tpk.path=TPK_CLASSES[sh.tpk.cls].paths[0];
+   const calc=tpkCalc(sh);t.max=calc.hpMax;t.hp=clamp(t.hp,0,t.max);
+   if(sh.tpk.estCur!=null)sh.tpk.estCur=clamp(sh.tpk.estCur,0,calc.estMax);
+   if(sh.tpk.mpCur!=null)sh.tpk.mpCur=clamp(sh.tpk.mpCur,0,calc.mpMax);
+ }else if(systemOf()==='custom'){
+   sh.custom=sanitizeCustom(sh.custom);
+   const vida=sh.custom.resources.find(r=>/vida|hp|saúde|saude/i.test(r.name));
+   if(vida){t.max=Math.max(1,vida.max);t.hp=clamp(vida.cur,0,t.max);}
+ }
+ renderTokens();renderSheet();save();}
+document.addEventListener('change',e=>{
+ const el=e.target;
+ if(!state||systemOf()==='zeus')return;
+ const t=selToken(),sh=altSheetOf(t);if(!t||!sh)return;
+ if(el.dataset&&el.dataset.altSkill){
+   if(!altCanEdit(t,sh))return;
+   const name=el.dataset.altSkill;sh.tpk=sanitizeTpk(sh.tpk);
+   sh.tpk.trained=el.checked?[...new Set([...sh.tpk.trained,name])]:sh.tpk.trained.filter(s=>s!==name);
+   altSheetChanged(t,sh);return;}
+ const path=el.dataset&&el.dataset.alt;if(!path)return;
+ if(path==='freeToggle'){if(me.role!=='gm')return;const d=systemOf()==='tpk'?sh.tpk:sh.custom;d.free=el.checked;altSheetChanged(t,sh);return;}
+ const resourceOnly=/^tpk\.(estCur|mpCur)$/.test(path)||/^custom\.resources\.\d+\.cur$/.test(path);
+ if(resourceOnly?!canControlToken(t):!altCanEdit(t,sh))return;
+ let v=el.type==='checkbox'?el.checked:el.value;
+ if(el.type==='number'||/^(tpk\.(level|matrix|racial|levelPts|magicBonus|aptPts|rd|armorPenalty|weaponBonus|damageBonus|crit|estCur|mpCur)|custom\.(attrs|resources))/.test(path))v=+v||0;
+ setAltPath(sh,path,v);
+ if(path==='tpk.cls')sh.tpk.path=TPK_CLASSES[sh.tpk.cls].paths[0];
+ altSheetChanged(t,sh);});
+document.addEventListener('click',e=>{
+ const btn=e.target.closest&&e.target.closest('[data-alt-act]');if(!btn||!state||systemOf()==='zeus')return;
+ const t=selToken(),sh=altSheetOf(t);if(!t||!sh)return;
+ const act=btn.dataset.altAct,sys=systemOf(),d=sys==='tpk'?sh.tpk:sh.custom;
+ if(act==='finalize'){
+   if(!altCanEdit(t,sh))return;
+   if(sys==='tpk'){const check=tpkCreationCheck(sh);
+     if(!check.complete){zeusAlert([...check.hard,...check.missing].join('\n'),'Criação TPK','🧾');return;}
+     const calc=check.calc;t.max=calc.hpMax;t.hp=calc.hpMax;d.estCur=calc.estMax;d.mpCur=calc.mpMax;}
+   d.finalized=true;log('sys','🧾 '+t.name+' finalizou a criação ('+systemLabel()+').');
+   gmEvent('sistema',t.name,'criação finalizada e travada para o jogador ('+systemLabel()+').');
+ }else if(act==='reopen'){
+   if(me.role!=='gm')return;d.finalized=false;
+   log('sys','Mestre reabriu a criação de '+t.name+'.');
+ }else if(act==='addAttr'&&altCanEdit(t,sh)){d.attrs.push({name:'Novo atributo',value:0});}
+ else if(act==='delAttr'&&altCanEdit(t,sh)){d.attrs.splice(+btn.dataset.i,1);}
+ else if(act==='addRes'&&altCanEdit(t,sh)){d.resources.push({name:'Novo recurso',cur:5,max:5});}
+ else if(act==='delRes'&&altCanEdit(t,sh)){d.resources.splice(+btn.dataset.i,1);}
+ else return;
+ altSheetChanged(t,sh);});
+function renderAltDice(){
+ const box=$('#altDice');if(!box||!state)return;
+ const keep={};box.querySelectorAll('input,select').forEach(el=>{const k=el.id||el.dataset.alt;if(k)keep[k]=el.type==='checkbox'?el.checked:el.value;});
+ const sys=systemOf();if(sys==='zeus'){box.innerHTML='';return;}
+ const t=selToken(),sh=altSheetOf(t);
+ if(sys==='custom'){
+   const c=sh?sanitizeCustom(sh.custom):defaultCustom();
+   box.innerHTML='<h3>Dados — '+escapeHtml(state.systemName||'Sala própria')+'</h3>'+
+    '<div class="altGrid">'+
+     altField('Expressão','<input id="altExpr" value="'+escapeHtml(c.dice)+'" placeholder="2d6+3">')+
+     altField('Bônus',altNum('diceBonus',0,-99,999,false))+
+     altField('Alvo / CD (0 = sem alvo)',altNum('diceTarget',0,0,999,false))+
+     altField('Modo',altSel('diceMode','total',[['total','Total'],['pool','Pool de sucessos']],false))+
+     altField('Dificuldade do pool',altNum('diceDiffAlt',6,2,20,false))+
+    '</div>'+altSecretRow()+
+    '<button class="primary" id="btnAltRoll" style="width:100%;padding:14px">🎲 Rolar</button>'+
+    '<div class="diceFaces" class="diceFaces altDiceFaces"></div><div class="altDiceResult"></div>'+
+    '<p class="small">Exemplos: d20 + bônus, 2d6+3 ou pool de sucessos em d10.</p>';
+ }else{
+   const calc=sh?tpkCalc(sh):null;
+   const tests=calc?[['corpo','Corpo a Corpo +'+calc.apt.corpo],['pontaria','Pontaria +'+calc.apt.pontaria],['conjuracao','Conjuração +'+calc.apt.conjuracao],
+     ['Fortitude','Fortitude +'+calc.innate.Fortitude],['Reflexos','Reflexos +'+calc.innate.Reflexos],['Vontade','Vontade +'+calc.innate.Vontade],
+     ...TPK_SKILLS.map(([n])=>[n,n+' '+(calc.skills[n]>=0?'+':'')+calc.skills[n]])]:[];
+   box.innerHTML='<h3>Dados TPK (d20)</h3>'+
+    '<p class="small">'+(t?'Personagem: <b>'+escapeHtml(t.name)+'</b>':'Selecione um token para usar os bônus da ficha.')+'</p>'+
+    '<div class="altGrid">'+
+     altField('Teste',altSel('tpkTest','corpo',tests.length?tests:[['corpo','Corpo a Corpo']],false))+
+     altField('CD',altNum('tpkCD',15,0,60,false))+
+     altField('Bônus extra',altNum('tpkExtra',0,-30,30,false))+
+    '</div><button class="primary" id="btnAltTest" style="width:100%;padding:13px">🎲 Rolar teste</button>'+
+    '<h4>Ataque e dano</h4><div class="altGrid">'+
+     altField('Defesa do alvo (Reflexos)',altNum('tpkDefense',15,0,80,false))+
+     altField('RD do alvo',altNum('tpkTargetRD',0,0,60,false))+
+     altField('Custo de Estamina',altNum('tpkCostEst',0,0,30,false))+
+     altField('Custo de MP',altNum('tpkCostMp',0,0,30,false))+
+    '</div>'+altSecretRow()+
+    '<button class="primary" id="btnAltAttack" style="width:100%;padding:13px">⚔️ Atacar e rolar dano</button>'+
+    '<div class="diceFaces" class="diceFaces altDiceFaces"></div><div class="altDiceResult"></div>'+
+    '<p class="small">Ataque, dano, CD, RD e custos são calculados na rolagem. Custo só debita se houver recurso.</p>';
+ }
+ box.querySelectorAll('input,select').forEach(el=>{const k=el.id||el.dataset.alt;if(k&&keep[k]!=null){if(el.type==='checkbox')el.checked=keep[k];else el.value=keep[k];}});
+ const rollBtn=$('#btnAltRoll');if(rollBtn)rollBtn.onclick=()=>requestAltRoll({action:'custom'});
+ const testBtn=$('#btnAltTest');if(testBtn)testBtn.onclick=()=>requestAltRoll({action:'test'});
+ const atkBtn=$('#btnAltAttack');if(atkBtn)atkBtn.onclick=()=>requestAltRoll({action:'attack'});
+}
+function altSecretRow(){return me.role==='gm'?'<div class="row"><label><input type="checkbox" id="altSecret"> Rolagem secreta (só mestre)</label></div>':'';}
+function altDiceVal(id,fb){const el=document.querySelector('[data-alt="'+id+'"]');return el?+el.value||0:fb;}
+function requestAltRoll(base){
+ const t=selToken();
+ if(!t||!canControlToken(t)){zeusAlert('Selecione o seu personagem para rolar com a ficha dele.','Dados','🎲');return;}
+ const req={...base,tokenId:t.id,secret:!!($('#altSecret')&&$('#altSecret').checked)};
+ if(base.action==='custom'){
+   req.expr=($('#altExpr')||{}).value||'1d20';req.bonus=altDiceVal('diceBonus',0);
+   req.target=altDiceVal('diceTarget',0);
+   const mode=document.querySelector('[data-alt="diceMode"]');req.mode=mode?mode.value:'total';
+   req.diff=altDiceVal('diceDiffAlt',6);
+ }else if(base.action==='test'){
+   const sel=document.querySelector('[data-alt="tpkTest"]');req.test=sel?sel.value:'corpo';
+   req.cd=altDiceVal('tpkCD',15);req.extra=altDiceVal('tpkExtra',0);
+ }else{
+   req.defense=altDiceVal('tpkDefense',15);req.targetRD=altDiceVal('tpkTargetRD',0);
+   req.costEst=altDiceVal('tpkCostEst',0);req.costMp=altDiceVal('tpkCostMp',0);
+ }
+ if(me.role!=='gm'&&(hostConn&&hostConn.open||gmPresent())){
+   const msg={type:'roll-request',kind:'alt',name:me.name,clientId,role:'player',invite:inviteMode,...req};
+   if(hostConn&&hostConn.open)sendPeer(hostConn,msg);else if(bc)bc.postMessage(msg);
+   const r=$('.altDiceResult');if(r)r.textContent='Rolando…';
+   return;}
+ executeAltRoll(me.name,req);}
+function spawnAltFloat(tokenId,text,good){
+ const t=state.tokens.find(q=>q.id===tokenId);if(!t)return;
+ const layer=$('#tokenLayer');if(!layer)return;
+ const el=document.createElement('div');el.className='rollFloat '+(good?'':'fail');
+ el.textContent=text;el.style.left=t.x+'px';el.style.top=(t.y-48)+'px';el.style.position='absolute';el.style.zIndex=30;
+ layer.appendChild(el);setTimeout(()=>el.remove(),3500);}
+function showAltRollResult(d){
+ const faces=$('#altDiceFaces'),res=$('.altDiceResult');
+ if(faces){faces.innerHTML='';(d.dice||[]).slice(0,60).forEach(v=>{const el=document.createElement('div');el.className='die';el.textContent=v;faces.appendChild(el);});}
+ if(res){res.textContent=d.verdict||'';res.style.color=d.good?'#3ddc84':'var(--mut)';}
+ if(!d.secret)spawnAltFloat(d.tokenId,d.float||d.verdict,d.good);}
+function executeAltRoll(senderName,req){
+ const t=state.tokens.find(q=>q.id===req.tokenId);
+ if(!t)return;
+ if(me.role==='gm'&&senderName!==me.name&&!isTokenMine(t,senderName,req.clientId))return;
+ const sh=altSheetOf(t);if(!sh)return;
+ const secret=me.role==='gm'&&!!req.secret;
+ let dice=[],verdict='',good=false,float='';
+ if(systemOf()==='custom'){
+   const expr=String(req.expr||'1d20').replace(/^d/i,'1d');
+   const parsed=parseDiceExpr(expr);
+   if(!parsed){zeusAlert('Expressão inválida. Use algo como 1d20, 2d6+3 ou 5d10.','Dados','🎲');return;}
+   const r=rollExpr(expr,clamp(+req.bonus||0,-99,999));dice=r.dice;
+   if(req.mode==='pool'){
+     const diff=clamp(+req.diff||6,2,20),suc=dice.filter(v=>v>=diff).length;
+     verdict=t.name+': '+r.expr+' → ['+dice.join(', ')+'] = '+suc+(suc===1?' sucesso':' sucessos')+' (dif. '+diff+')';
+     good=suc>0;float=suc+'S';
+   }else{
+     const target=+req.target||0;
+     verdict=t.name+': '+r.expr+(req.bonus?' '+(req.bonus>0?'+':'')+req.bonus:'')+' → ['+dice.join(', ')+'] = '+r.total+(target?' contra '+target+': '+(r.total>=target?'sucesso':'falha'):'');
+     good=!target||r.total>=target;float=String(r.total);
+   }
+ }else if(systemOf()==='tpk'){
+   const calc=tpkCalc(sh);sh.tpk=calc.t;const d=calc.t;
+   if(d.estCur==null)d.estCur=calc.estMax;
+   if(d.mpCur==null)d.mpCur=calc.mpMax;
+   if(req.action==='attack'){
+     const costEst=clamp(Math.round(+req.costEst||0),0,30),costMp=clamp(Math.round(+req.costMp||0),0,30);
+     if(d.estCur<costEst||d.mpCur<costMp){
+       verdict=t.name+': recurso insuficiente para o ataque (Estamina '+d.estCur+'/'+calc.estMax+', MP '+d.mpCur+'/'+calc.mpMax+').';
+       good=false;float='Sem recurso';
+     }else{
+       d.estCur-=costEst;d.mpCur-=costMp;
+       const atkBonus=calc.apt[d.weaponApt]+d.weaponBonus;
+       const nat=1+Math.floor(Math.random()*20);dice=[nat];
+       const total=nat+atkBonus,defense=clamp(+req.defense||15,0,80);
+       const crit=nat>=d.crit,hit=nat===20||(nat!==1&&total>=defense);
+       let dmgText='';
+       if(hit){
+         const p=parseDiceExpr(d.weaponDice)||{n:1,faces:8,bonus:0};
+         const dmgDice=[];const count=p.n*(crit?2:1);
+         for(let i=0;i<count;i++)dmgDice.push(1+Math.floor(Math.random()*p.faces));
+         dice.push(...dmgDice);
+         const attr=d.weaponApt==='pontaria'?'DES':d.weaponApt==='conjuracao'?calc.cls.key:'FOR';
+         const raw=dmgDice.reduce((s,v)=>s+v,0)+calc.mods[attr]+Math.floor(d.level/2)+d.damageBonus;
+         const net=Math.max(0,raw-clamp(+req.targetRD||0,0,60));
+         dmgText=' Dano ['+dmgDice.join(', ')+'] = '+raw+', líquido '+net+' após RD '+(+req.targetRD||0)+'.';
+         float=net+' dano';
+       }else float='Errou';
+       verdict=t.name+' ataca com '+d.weapon+': d20 ['+nat+'] '+(atkBonus>=0?'+':'')+atkBonus+' = '+total+' contra defesa '+defense+': '+(crit&&hit?'crítico!':hit?'acertou':'errou')+'.'+dmgText+
+         (costEst||costMp?' Custo: '+costEst+' Estamina, '+costMp+' MP. Restam '+d.estCur+' Estamina e '+d.mpCur+' MP.':'');
+       good=hit;
+     }
+   }else{
+     const test=String(req.test||'corpo');
+     const bonus=calc.apt[test]!=null?calc.apt[test]:calc.innate[test]!=null?calc.innate[test]:calc.skills[test]||0;
+     const label=(TPK_APTS.find(a=>a[0]===test)||[])[1]||test;
+     const nat=1+Math.floor(Math.random()*20);dice=[nat];
+     const total=nat+bonus+clamp(+req.extra||0,-30,30),cd=clamp(+req.cd||15,0,60);
+     good=nat===20||(nat!==1&&total>=cd);
+     verdict=t.name+' — '+label+': d20 ['+nat+'] '+(bonus>=0?'+':'')+bonus+(req.extra?' '+(req.extra>0?'+':'')+req.extra:'')+' = '+total+' contra CD '+cd+': '+(nat===20?'crítico!':nat===1?'falha crítica':good?'sucesso':'falha')+'.';
+     float=String(total);
+   }
+ }else return;
+ const result={type:'roll-result',alt:true,dice,verdict,good,float,tokenId:t.id,secret};
+ showAltRollResult(result);
+ if(secret)playFx('dice');else fx(good?'success':'fail');
+ if(!secret)log('roll','🎲 '+verdict);
+ gmEvent('rolagem',t.name,(secret?'[secreta] ':'')+verdict);
+ save();renderSheet();
+ if(me.role==='gm'&&!secret){
+   broadcastOnline(result);
+   if(bc){try{bc.postMessage(result);}catch(e){}}
+ }
+}
+
 function sanitizeCreation(raw,legacy){
  if(!raw||typeof raw!=='object')return defaultCreation(!!legacy);
  const c=defaultCreation(false);
@@ -895,13 +1403,42 @@ function sanitizeCreation(raw,legacy){
 function sanitizeSheet(sh,name){
  const legacy=!(sh&&sh.creation);
  const out={name:str(sh&&sh.name||name||'',60),concept:str(sh&&sh.concept||'',120),attrs:{},skills:{},virtues:{},
-  will:num(sh&&sh.will,5,0,10),notes:str(sh&&sh.notes||'',4000),creation:sanitizeCreation(sh&&sh.creation,legacy)};
+  will:num(sh&&sh.will,5,0,10),notes:str(sh&&sh.notes||'',4000),creation:sanitizeCreation(sh&&sh.creation,legacy),tpk:sanitizeTpk(sh&&sh.tpk),custom:sanitizeCustom(sh&&sh.custom)};
  ATTRS.forEach(k=>out.attrs[k]=num(sh&&sh.attrs&&sh.attrs[k],legacy?2:1,0,10));
  SKILLS.forEach(k=>out.skills[k]=num(sh&&sh.skills&&sh.skills[k],0,0,10));
  VIRTUES.forEach(k=>out.virtues[k]=num(sh&&sh.virtues&&sh.virtues[k],legacy?3:1,0,10));
  return out;
 }
 function enforcePlayerSheet(oldSheet,incoming,oldToken,incomingToken){
+ if(state&&(state.system==='tpk'||state.system==='custom')){
+   const next=sanitizeSheet(incoming,oldToken.name),old=sanitizeSheet(oldSheet,oldToken.name);
+   next.creation={...old.creation};
+   if(state.system==='tpk'){
+     if(old.tpk.finalized&&!old.tpk.free){
+       const keep={...old.tpk};keep.estCur=next.tpk.estCur;keep.mpCur=next.tpk.mpCur;next.tpk=keep;
+     }else if(!old.tpk.free){
+       next.tpk.free=false;
+       if(tpkCreationCheck(next).hard.length)next.tpk={...old.tpk};
+       else if(incoming&&incoming.tpk&&incoming.tpk.finalized&&tpkCreationCheck(next).complete){
+         next.tpk.finalized=true;const calc=tpkCalc(next);next.tpk.estCur=calc.estMax;next.tpk.mpCur=calc.mpMax;incomingToken.hp=calc.hpMax;}
+     }
+     const calc=tpkCalc(next);incomingToken.max=calc.hpMax;incomingToken.hp=clamp(incomingToken.hp,0,calc.hpMax);
+     if(next.tpk.estCur!=null)next.tpk.estCur=clamp(next.tpk.estCur,0,calc.estMax);
+     if(next.tpk.mpCur!=null)next.tpk.mpCur=clamp(next.tpk.mpCur,0,calc.mpMax);
+   }else{
+     if(old.custom.finalized&&!old.custom.free){
+       const keep=sanitizeCustom(old.custom);
+       keep.resources.forEach((r,i)=>{const inc=next.custom.resources[i];if(inc&&inc.name===r.name)r.cur=clamp(inc.cur,0,r.max);});
+       next.custom=keep;
+     }else{
+       next.custom.free=false;
+       if(incoming&&incoming.custom&&incoming.custom.finalized)next.custom.finalized=true;
+     }
+     const vida=next.custom.resources.find(r=>/vida|hp|saúde|saude/i.test(r.name));
+     if(vida){incomingToken.max=Math.max(1,vida.max);incomingToken.hp=clamp(vida.cur,0,incomingToken.max);}
+   }
+   return next;
+ }
  // Fronteira do hospedeiro: jogador não injeta pontos nem reabre a
  // própria criação. O mestre continua autoridade sobre liberação/extras.
  const next=sanitizeSheet(incoming,oldToken.name);
@@ -943,7 +1480,7 @@ function sanitizeState(raw,room){
  st.room=str(raw.room||d.room,24)||d.room;
  st.map=validMapImage(normalizeAssetRef(raw.map))?normalizeAssetRef(raw.map):'mapa-baixa-luz';
  st.grid=raw.grid!==false;st.gridSize=num(raw.gridSize,64,24,160);st.snap=raw.snap!==false;
- st.locked=!!raw.locked;st.ambience=['auto','baixa','cupula','setor7','none'].includes(raw.ambience)?raw.ambience:'auto';
+ st.system=['tpk','custom'].includes(raw.system)?raw.system:'zeus';st.systemName=str(raw.systemName||'',60);st.locked=!!raw.locked;st.ambience=['auto','baixa','cupula','setor7','none'].includes(raw.ambience)?raw.ambience:'auto';
  st._rev=num(raw._rev,0,0,1e9);
  const seen=new Set();st.tokens=[];
  (Array.isArray(raw.tokens)?raw.tokens:[]).slice(0,120).forEach(t=>{
@@ -1029,7 +1566,7 @@ let presenceMembers=new Map(), presenceBaseline=false, presenceLeaveTimers=new M
 let hostEpoch='',lastHostEpoch='';
 
 function defaultState(room){
- return {room,map:'mapa-baixa-luz',grid:true,gridSize:64,snap:true,locked:false,
+ return {room,system:'zeus',systemName:'',map:'mapa-baixa-luz',grid:true,gridSize:64,snap:true,locked:false,
   tokens:[],sheets:{},sceneAssets:[],fog:[],drawings:[],initiative:[],turn:0,combat:{active:false,round:1},attacks:[],removedAttackIds:[],owners:{},log:[],backgrounds:[],gmNotes:{scene:'',tokens:{},events:[]},
   diceCfg:{diff:6,cancel:true,explode:false,botch:true},ambience:'auto',removedTokenIds:[],_rev:0};
 }
@@ -1079,14 +1616,16 @@ function ensurePlayerToken(whoName,whoClientId){
    if(!state.sheets[t.id])state.sheets[t.id]=blankSheet(t.name,'',true);
    return t;
  }
- const preset=presetForName(whoName);
+ const preset=systemOf()==='zeus'?presetForName(whoName):null;
  const slots=[[640,560],[520,560],[760,560],[400,560],[880,560],[640,430],[300,560],[980,560]];
  const free=slots.find(([x,y])=>!(state.tokens||[]).some(q=>Math.hypot(q.x-x,q.y-y)<86))||[640,560];
  const id=uid();
  t={id,name:whoName,img:preset?preset.img:'',x:free[0],y:free[1],
     hp:preset?preset.hp:7,max:preset?preset.hp:7,npc:false,hidden:false,ownerName:whoName,ownerClientId:whoClientId||''};
  state.tokens.push(t);
- const sh=blankSheet(whoName,preset?preset.concept:'',!preset);
+ const sh=blankSheet(whoName,preset?preset.concept:systemOf()==='tpk'?'Sobrevivente de Eldanya':systemOf()==='custom'?(state.systemName||'Sala própria'):'',!preset);
+ if(systemOf()==='tpk'){const calc=tpkCalc(sh);t.max=calc.hpMax;t.hp=calc.hpMax;sh.tpk.estCur=calc.estMax;sh.tpk.mpCur=calc.mpMax;}
+ if(systemOf()==='custom'){t.max=10;t.hp=10;}
  if(preset){Object.assign(sh.attrs,preset.attrs);Object.assign(sh.skills,preset.skills);sh.creation=defaultCreation(true);}
  state.sheets[id]=sh;
  assignTokenOwner(t,whoName,whoClientId);
@@ -1209,7 +1748,7 @@ function applyAuthoritativeState(incoming,rev,epoch){
  ensureGmNotes();ensureBackgrounds();ensureCombat();ensureSceneAssets();
  if(selectedId&&!state.tokens.some(t=>t.id===selectedId)){selectedId=null;pickAttr=null;pickSkill=null;}
  persistLocal();
- syncControls();renderAll();
+ applySystemUI();syncControls();renderAll();
  applyingRemote=false;
  if(soundPrefs.on)startAmbience();
  updateSyncStatus();
@@ -1512,7 +2051,7 @@ function log(kind,text){
  state.log.push({t:Date.now(),kind,text}); if(state.log.length>200)state.log=state.log.slice(-200);
  renderLog();
 }
-function enter(room,create){
+function enter(room,create,systemChoice){
  if(inviteMode){ // blindagem do convite: sem caminho para mestre aqui
    room=inviteRoom;create=false;me.role='player';
    if($('#onlineOn'))$('#onlineOn').checked=true;
@@ -1522,11 +2061,21 @@ function enter(room,create){
  const saved=loadRoom(room);
  if(!create&&saved&&saved.locked&&me.role!=='gm'){zeusAlert('Sala trancada pelo mestre.','Sala trancada','🔒');return;}
  state=sanitizeState(saved||defaultState(room),room);
+ if(create&&!saved&&systemChoice){state.system=systemChoice.system;state.systemName=systemChoice.systemName||'';}
  hostEpoch=me.role==='gm'?clientId+'-'+Date.now().toString(36):'';lastHostEpoch='';
  if(create&&!saved){
-   // cena inicial pronta para jogar
-   addPreset(1,420,430,true); addPreset(0,560,470,true); addPreset(7,900,240,true);
-   log('sys','Sala criada por '+me.name+'. Cena inicial: Baixa Luz.');
+   if(state.system==='tpk'){
+     const mkAlt=(name,x,y,npc,concept)=>{const id=uid();const sh=blankSheet(name,concept,true);const calc=tpkCalc(sh);sh.tpk.estCur=calc.estMax;sh.tpk.mpCur=calc.mpMax;state.tokens.push({id,name,img:'',x,y,hp:calc.hpMax,max:calc.hpMax,npc,hidden:false});state.sheets[id]=sh;};
+     mkAlt('Sobrevivente',520,500,false,'Sobrevivente de Eldanya');
+     mkAlt('Criatura de Eldanya',900,260,true,'Ameaça de Eldanya');
+     log('sys','Sala TPK criada por '+me.name+'. Eldanya não perdoa.');
+   }else if(state.system==='custom'){
+     const id=uid();state.tokens.push({id,name:'Personagem',img:'',x:640,y:500,hp:10,max:10,npc:false,hidden:false});state.sheets[id]=blankSheet('Personagem',state.systemName||'Sala própria',true);
+     log('sys','Sala própria criada por '+me.name+': '+(state.systemName||'Sala própria')+'.');
+   }else{
+     addPreset(1,420,430,true); addPreset(0,560,470,true); addPreset(7,900,240,true);
+     log('sys','Sala criada por '+me.name+'. Cena inicial: Baixa Luz.');
+   }
  }
  if(me.role!=='gm')ensurePlayerToken(me.name,clientId);
  log('sys',me.name+' entrou como '+(me.role==='gm'?'mestre':'jogador')+'.');
@@ -1594,7 +2143,7 @@ function enter(room,create){
    }
  },5000);
  presenceBaseline=true;renderPresence();
- syncControls(); renderAll(); fitView(); renderPresence(); save(); startOnline(room); applySoundPrefs(); if(soundPrefs.on){ensureAudio();startAmbience();}
+ applySystemUI();syncControls(); renderAll(); fitView(); renderPresence(); save(); startOnline(room); applySoundPrefs(); if(soundPrefs.on){ensureAudio();startAmbience();}
 }
 
 /* ---------- voltar ao tabuleiro ---------- */
@@ -2191,7 +2740,7 @@ function renderGmNotes(){
 /* ---------- tokens & ficha ---------- */
 function blankSheet(name,concept,creation=false){const a={},s={},v={};
  ATTRS.forEach(k=>a[k]=creation?1:2);SKILLS.forEach(k=>s[k]=0);VIRTUES.forEach(k=>v[k]=creation?1:3);
- return {name,concept:concept||'',attrs:a,skills:s,virtues:v,will:creation?1:5,notes:'',creation:defaultCreation(!creation)};}
+ return {name,concept:concept||'',attrs:a,skills:s,virtues:v,will:creation?1:5,notes:'',creation:defaultCreation(!creation),tpk:defaultTpk(!creation),custom:defaultCustom(!creation)};}
 function addPreset(i,x,y,silent){
  const p=PRESETS[i];const id=uid();
  state.tokens.push({id,name:p.name,img:p.img,x:x??(300+Math.random()*500),y:y??(300+Math.random()*200),hp:p.hp,max:p.hp,npc:p.npc,hidden:false});
@@ -2202,6 +2751,7 @@ function addPreset(i,x,y,silent){
 }
 function selToken(){return state.tokens.find(t=>t.id===selectedId);}
 function renderSheet(){
+ applySystemUI();renderAltSheet();renderAltDice();
  const t=selToken();const sh=t?state.sheets[t.id]:null;
  $('#sheetTitle').textContent=t?('Ficha — '+t.name):'Ficha';
  $('#sheetName').value=sh?sh.name:'';$('#sheetConcept').value=sh?sh.concept:'';
@@ -2244,7 +2794,7 @@ function renderSheet(){
  const fin=$('#btnFinalizeCreation');if(fin){fin.disabled=!canEdit||!usage||!usage.complete||creation.finalized;fin.textContent=creation.finalized?'✓ Criação finalizada':'✓ Finalizar criação';}
  const free=$('#creationFree');if(free)free.checked=!!creation.free;
  [['#extraAttrs',creation.extraAttrs],['#extraSkills',creation.extraSkills],['#extraVirtues',creation.extraVirtues]].forEach(([id,v])=>{const el=$(id);if(el&&document.activeElement!==el)el.value=v||0;});
- $('#sheetHpMax').disabled=!canEdit||(me.role!=='gm'&&creation.active&&!creation.free);
+ $('#sheetHpMax').disabled=!canEdit||systemOf()!=='zeus'||(me.role!=='gm'&&creation.active&&!creation.free);const willEl=$('#sheetWill');willEl.style.display=systemOf()==='zeus'?'':'none';if(willEl.previousElementSibling)willEl.previousElementSibling.style.display=systemOf()==='zeus'?'':'none';
  $('#sheetWill').disabled=!canEdit;
  const mk=(boxId,names,store,picked,cb,kind)=>{
    const box=$(boxId);box.innerHTML='';
@@ -2288,6 +2838,7 @@ function selectToken(id,openSheet=true){
 /* ---------- dados ---------- */
 function gmPresent(){return [...presenceMembers.values()].some(m=>m.role==='gm'&&m.clientId!==clientId);}
 function hostRoll(senderName,req){
+ if(req&&req.kind==='alt'){executeAltRoll(senderName,req);return;}
  // Dado de jogador quem rola é o mestre hospedeiro: resultado forjado
  // no cliente não entra no registro da sala.
  const pool=clamp(Math.round(+req.pool)||1,1,30);
@@ -2308,6 +2859,7 @@ function spawnRollFloat(tokenId,suc,botch,who){
  const hint=$('#hint');if(hint)hint.textContent='🎲 Rolagem pública de '+t.name+': '+(botch?'falha crítica':suc>0?suc+(suc===1?' sucesso':' sucessos'):'falha')+'. Todos na mesa viram.';
 }
 function showRollResult(d){
+ if(d&&d.alt){showAltRollResult(d);return;}
  if(!d||!Array.isArray(d.dice))return;
  const cfg=state.diceCfg,diff=clamp(+d.diff||cfg.diff,2,10);
  const faces=$('#diceFaces');faces.innerHTML='';
@@ -2621,8 +3173,11 @@ PRESETS.forEach((p,i)=>{const b=document.createElement('button');b.textContent=(
  b.onclick=()=>{if(me.role!=='gm')return;const id=addPreset(i);selectToken(id,true);};presetBox.appendChild(b);});
 $('#btnAddToken').onclick=()=>{if(me.role!=='gm')return;
  const name=str(($('#newTokenName').value||'').trim(),60)||'Novo personagem';const id=uid();
- state.tokens.push({id,name,img:'',x:640,y:360,hp:7,max:7,npc:false,hidden:false});
- state.sheets[id]=blankSheet(name,'');$('#newTokenName').value='';
+ const shNew=blankSheet(name,systemOf()==='tpk'?'Sobrevivente de Eldanya':'',systemOf()!=='zeus');
+ let hpNew=7;if(systemOf()==='tpk'){const calc=tpkCalc(shNew);hpNew=calc.hpMax;shNew.tpk.estCur=calc.estMax;shNew.tpk.mpCur=calc.mpMax;}
+ if(systemOf()==='custom')hpNew=10;
+ state.tokens.push({id,name,img:'',x:640,y:360,hp:hpNew,max:hpNew,npc:false,hidden:false});
+ state.sheets[id]=shNew;$('#newTokenName').value='';
  renderTokens();selectToken(id,true);save();
 };
 /* ficha: campos */
@@ -2692,8 +3247,12 @@ $('#btnRollPlus').onclick=()=>{const p=clamp((+$('#dicePool').value||1)+1,1,30);
 $('#btnInitFromTokens').onclick=()=>{
  if(me.role!=='gm')return;
  state.initiative=state.tokens.filter(t=>!t.hidden||me.role==='gm').map(t=>{
-   const sh=state.sheets[t.id];const pront=sh?(sh.skills['Prontidão']||0):0;
-   return {id:uid(),name:t.name,tokenId:t.id,owner:(state.owners&&state.owners[t.id])||'',val:1+Math.floor(Math.random()*10)+pront};})
+   const sh=state.sheets[t.id];
+   let bonus=0,faces=10;
+   if(systemOf()==='tpk'&&sh){bonus=tpkCalc(sh).skills['Iniciativa']||0;faces=20;}
+   else if(systemOf()==='custom'&&sh){const c=sanitizeCustom(sh.custom);const a=c.attrs.find(q=>/iniciativa|destreza|agilidade/i.test(q.name));bonus=a?a.value:0;faces=20;}
+   else bonus=sh?(sh.skills['Prontidão']||0):0;
+   return {id:uid(),name:t.name,tokenId:t.id,owner:(state.owners&&state.owners[t.id])||'',val:1+Math.floor(Math.random()*faces)+bonus};})
   .sort((a,b)=>b.val-a.val);
  state.turn=0;state.combat={active:false,round:1};fx('initiative');
  log('sys','Iniciativa rolada pelo mestre: '+state.initiative.map(i=>i.name+' '+i.val).join(' · ')+'. Aguardando iniciar o combate.');
@@ -2860,7 +3419,7 @@ async function zeusFirebaseInit(){
   fbApp=firebase.apps.length?firebase.app():firebase.initializeApp(ZEUS_FIREBASE_CONFIG);
   fbAuth=firebase.auth();fbDb=firebase.firestore();
   try{await fbAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){}
-  fbAuth.onAuthStateChanged(u=>{fbUser=u||null;refreshAccountUI();});
+  fbAuth.onAuthStateChanged(u=>{const was=fbUser;fbUser=u||null;refreshAccountUI();if(u&&!was&&!$('#gate').hidden&&!inviteMode&&typeof showSystemModal==='function')showSystemModal(false);});
   refreshAccountUI();
   return fbAuth;
  })().catch(e=>{fbLoading=null;accountMsg('Não consegui conectar na Conta Zeus agora.');return null;});
@@ -2988,6 +3547,7 @@ function parseInviteHash(){
 }
 function applyGateMode(){
  inviteRoom=parseInviteHash();inviteMode=!!inviteRoom;
+ if(typeof refreshSystemPick==='function')refreshSystemPick();
  const code=$('#gateCode'),join=$('#btnJoin');
  $('#inviteBadge').hidden=!inviteMode;
  $('#roleLabel').hidden=inviteMode;
@@ -3018,10 +3578,32 @@ function gateTry(btn,label,fn){
  catch(e){console.error(e);zeusAlert('Não consegui abrir a sala: '+(e&&e.message?e.message:e)+'\nTente de novo; se persistir, me mande uma foto desta tela.','Falha ao abrir a sala','⛔');}
  finally{if(!$('#gate').hidden){btn.disabled=false;btn.textContent=old;}}
 }
+let pendingSystem='zeus',pendingSystemName='',systemChosen=false,systemCreateAfter=false;
+function refreshSystemPick(){
+ const b=$('#btnSystemPick');if(!b)return;
+ b.textContent='Sistema: '+(pendingSystem==='tpk'?'TPK — Blood Combat':pendingSystem==='custom'?(pendingSystemName||'Sala própria'):'Projeto Zeus');
+ b.hidden=inviteMode;}
+function showSystemModal(createAfter){
+ if(inviteMode)return;systemCreateAfter=!!createAfter;
+ $('#systemModal').hidden=false;
+ const first=document.querySelector('[data-system-choice="tpk"]');if(first)first.focus();}
+function hideSystemModal(){$('#systemModal').hidden=true;}
+document.querySelectorAll('[data-system-choice]').forEach(btn=>{
+ btn.onclick=()=>{
+   pendingSystem=btn.dataset.systemChoice;
+   pendingSystemName=pendingSystem==='custom'?str(($('#customSystemName').value||'').trim(),60)||'Sala própria':'';
+   systemChosen=true;refreshSystemPick();hideSystemModal();
+   if(systemCreateAfter){systemCreateAfter=false;setGateRole('gm');
+     gateTry($('#btnCreate'),'Criando sala…',()=>enter(newCode(),true,{system:pendingSystem,systemName:pendingSystemName}));}
+ };});
+$('#btnSystemCancel').onclick=hideSystemModal;
+$('#systemModal').addEventListener('pointerdown',e=>{if(e.target===e.currentTarget)hideSystemModal();});
+$('#btnSystemPick').onclick=()=>showSystemModal(false);
 $('#btnCreate').onclick=()=>{
  if(inviteMode){zeusAlert('Este link é um convite de jogador. Para criar uma sala como mestre, abra a mesa sem o convite.','Convite de jogador','🎭');return;}
  setGateRole('gm');
- gateTry($('#btnCreate'),'Criando sala…',()=>enter(newCode(),true));};
+ if(!systemChosen){showSystemModal(true);return;}
+ gateTry($('#btnCreate'),'Criando sala…',()=>enter(newCode(),true,{system:pendingSystem,systemName:pendingSystemName}));};
 $('#btnJoin').onclick=()=>{
  const c=inviteMode?inviteRoom:($('#gateCode').value||'').trim().toUpperCase();
  if(inviteMode)setGateRole('player');
