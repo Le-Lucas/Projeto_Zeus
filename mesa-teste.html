@@ -25,14 +25,21 @@ h1,h2,h3{margin:0;letter-spacing:.06em}
 #syncDot.ok{background:#3ddc84}#syncDot.off{background:#666}
 /* layout */
 #main{flex:1;display:flex;min-height:0}
-#tools{flex:0 0 76px;width:76px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;padding:8px 5px;z-index:20;overflow-x:hidden}
+#tools{flex:0 0 76px;width:76px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;gap:6px;padding:8px 5px;z-index:20;overflow-x:hidden;overflow-y:auto;scrollbar-width:thin}
 #tools button{width:100%;min-width:0;padding:9px 1px;font-size:10.5px;line-height:1.25;white-space:normal;overflow-wrap:anywhere}
 #tools .sep{border-top:1px solid var(--line);margin:4px 2px}
 #stageWrap{flex:1;position:relative;overflow:hidden;background:#050303;touch-action:none}
 #world{position:absolute;width:1280px;height:720px;transform-origin:0 0}
 #mapImg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
 #grid{position:absolute;inset:0;pointer-events:none;z-index:3}
-#drawSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#drawSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+#attackSvg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:12;overflow:visible}
+#attackSvg .attackHalo{fill:none;stroke:rgba(0,0,0,.82);stroke-width:11;stroke-linecap:round}
+#attackSvg .attackLine{fill:none;stroke:#ff4654;stroke-width:5;stroke-linecap:round;stroke-dasharray:14 9;filter:drop-shadow(0 0 7px rgba(255,70,84,.95));animation:attackDash .55s linear infinite}
+#attackSvg .attackHead{fill:#ff4654;stroke:#fff;stroke-width:2;filter:drop-shadow(0 0 8px rgba(255,70,84,.95))}
+#attackSvg .attackPulse{fill:none;stroke:#ffc857;stroke-width:4;opacity:.9;animation:attackPulse 1s ease-out infinite}
+@keyframes attackDash{to{stroke-dashoffset:-23}}
+@keyframes attackPulse{0%{r:34;opacity:.95}100%{r:52;opacity:0}}
 .fog{position:absolute;background:rgba(5,3,4,.93);border:1px dashed rgba(255,70,84,.35);z-index:8}
 body.player .fog{border:none}
 #assetLayer{position:absolute;inset:0;z-index:2}
@@ -56,6 +63,12 @@ body.player .sceneAsset{pointer-events:none}
 .token .nm{font-size:12px;font-weight:700;text-shadow:0 1px 3px #000,0 0 6px #000;margin-top:2px;white-space:nowrap}
 .token .hpbar{height:6px;background:rgba(0,0,0,.75);border:1px solid #000;border-radius:3px;overflow:hidden;margin-top:2px}
 .token .hpbar i{display:block;height:100%;background:linear-gradient(90deg,#3ddc84,#b6ff5e)}
+.token.dead .face{filter:grayscale(1) brightness(.48) contrast(1.15);border-color:#6b4a50;box-shadow:0 0 0 3px #000,0 0 22px rgba(255,70,84,.55)}
+.token.dead .nm{color:#fff;background:rgba(0,0,0,.72);border:1px solid rgba(255,70,84,.65);border-radius:999px;padding:1px 5px}
+.token.dead .hpbar i{background:#ff4654}
+.token .deathBadge{position:absolute;left:50%;top:3px;z-index:6;transform:translateX(-50%);width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(5,3,4,.88);border:2px solid #ff4654;font-size:27px;line-height:1;text-shadow:0 2px 5px #000;box-shadow:0 0 18px rgba(255,70,84,.8);pointer-events:none}
+.token.attackFrom .face{box-shadow:0 0 0 4px #ff4654,0 0 28px #ff4654}
+.token.attackTarget .face{box-shadow:0 0 0 4px var(--gold),0 0 28px var(--gold)}
 .token.sel .face{box-shadow:0 0 0 3px var(--gold),0 4px 14px rgba(0,0,0,.7)}
 .token.turn .face{box-shadow:0 0 0 4px var(--gold),0 0 28px var(--gold)}
 .token .initBadge{position:absolute;left:-8px;top:-10px;z-index:3;min-width:30px;height:30px;padding:0 5px;border-radius:999px;display:grid;place-items:center;background:#241719;color:var(--mut);border:2px solid #6b4a50;font-size:16px;font-weight:900;line-height:1;box-shadow:0 3px 10px #000}
@@ -224,6 +237,7 @@ input[type=range]{accent-color:var(--red)}
  <div id="main">
   <nav id="tools">
     <button data-tool="move" class="on">✋<br>Mover</button>
+    <button data-tool="attack" title="Marcar quem ataca quem">⚔️<br>Atacar</button>
     <button data-tool="draw">✏️<br>Desenhar</button>
     <button data-tool="ruler">📏<br>Régua</button>
     <button data-tool="ping">📍<br>Ping</button>
@@ -232,6 +246,7 @@ input[type=range]{accent-color:var(--red)}
     <div class="sep"></div>
     <button id="btnGrid">▦<br>Grade</button>
     <button id="btnClearDraw" class="gmOnly">🧹<br>Limpar</button>
+    <button id="btnClearAttacks" class="gmOnly" title="Apagar todas as setas de ataque">🏹<br>Setas</button>
   </nav>
 
   <section id="stageWrap">
@@ -242,6 +257,7 @@ input[type=range]{accent-color:var(--red)}
       <svg id="drawSvg" viewBox="0 0 1280 720" preserveAspectRatio="none"></svg>
       <div id="fogLayer"></div>
       <div id="tokenLayer"></div>
+      <svg id="attackSvg" viewBox="0 0 1280 720" preserveAspectRatio="none" aria-label="Setas de ataque"></svg>
       <div id="fxLayer"></div>
     </div>
     <div id="initBar" aria-label="Ordem de iniciativa"></div>
@@ -404,6 +420,8 @@ input[type=range]{accent-color:var(--red)}
       <div id="initList"></div>
       <div class="row"><button class="primary grow" id="btnNextTurn">▶ Passar turno</button></div>
       <div class="row gmOnly"><button id="btnStartCombat2" class="grow">▶ Iniciar combate</button><button id="btnPrevTurn2" class="grow">↩ Voltar turno</button><button id="btnEndCombat2" class="grow">⏹ Encerrar</button></div>
+      <p class="small">⚔️ <b>Atacar</b> na barra lateral: toque no atacante e depois no alvo. A seta fica visível para toda a mesa e limpa sozinha ao fim da rodada.</p>
+      <div class="row gmOnly"><button id="btnClearAttacks2" class="grow">🏹 Limpar setas de ataque agora</button></div>
     </div>
 
     <div class="tabPage" id="tab-gm">
@@ -424,7 +442,7 @@ input[type=range]{accent-color:var(--red)}
       <p class="small">Dano, cura, equipamento, rolagens e iniciativa entram sozinhos, com quem e quando. Dá para editar ou apagar cada registro.</p>
       <div class="row"><select id="gmFilter" class="grow">
         <option value="">Tudo</option><option value="dano">Dano/cura</option><option value="equipamento">Equipamento</option>
-        <option value="rolagem">Rolagens</option><option value="iniciativa">Iniciativa</option><option value="nota">Notas</option>
+        <option value="rolagem">Rolagens</option><option value="iniciativa">Iniciativa</option><option value="ataque">Ataques</option><option value="nota">Notas</option>
       </select><button id="gmExportNotes">Exportar anotações</button></div>
       <div id="gmEventList"></div>
     </div>
@@ -690,6 +708,17 @@ function sanitizeState(raw,room){
  st.turn=num(raw.turn,0,0,Math.max(0,st.initiative.length-1));
  st.combat={active:!!(raw.combat&&raw.combat.active&&st.initiative.length),
    round:num(raw.combat&&raw.combat.round,1,1,999)};
+ const attackSeen=new Set();st.attacks=[];
+ (Array.isArray(raw.attacks)?raw.attacks:[]).slice(-80).forEach(a=>{
+  if(!a||typeof a!=='object')return;
+  const fromId=str(a.fromId,40),toId=str(a.toId,40);
+  if(!tokIds.has(fromId)||!tokIds.has(toId)||fromId===toId)return;
+  let id=str(a.id,40);if(!id||attackSeen.has(id))id=uid();attackSeen.add(id);
+  st.attacks.push({id,fromId,toId,round:num(a.round,st.combat.round,1,999),
+   by:str(a.by||'',60),t:num(a.t,Date.now(),0,9e15)});
+ });
+ st.removedAttackIds=(Array.isArray(raw.removedAttackIds)?raw.removedAttackIds:[])
+   .slice(-300).map(v=>str(v,40)).filter(Boolean);
  st.log=(Array.isArray(raw.log)?raw.log:[]).slice(-200)
    .filter(e=>e&&typeof e==='object'&&['sys','chat','roll'].includes(e.kind))
    .map(e=>({t:num(e.t,Date.now(),0,9e15),kind:e.kind,text:str(e.text||'',600)}))
@@ -702,7 +731,7 @@ function sanitizeState(raw,room){
   events:(Array.isArray(g.events)?g.events:[]).slice(-400)
    .filter(e=>e&&typeof e==='object')
    .map(e=>({id:str(e.id,40)||uid(),t:num(e.t,Date.now(),0,9e15),
-     kind:['dano','equipamento','rolagem','iniciativa','nota','sistema'].includes(e.kind)?e.kind:'nota',
+     kind:['dano','equipamento','rolagem','iniciativa','ataque','nota','sistema'].includes(e.kind)?e.kind:'nota',
      who:str(e.who||'',60),text:str(e.text||'',1000)}))};
  if(g.tokens&&typeof g.tokens==='object')st.tokens.forEach(t=>{
    if(g.tokens[t.id])st.gmNotes.tokens[t.id]=str(g.tokens[t.id],4000);});
@@ -713,7 +742,7 @@ function sanitizeState(raw,room){
  return st;
 }
 let me={name:'',role:'gm'};
-let state=null, tool='move', selectedId=null, selectedAssetId=null, pickAttr=null, pickSkill=null, lastRoll=null;
+let state=null, tool='move', selectedId=null, selectedAssetId=null, pickAttr=null, pickSkill=null, lastRoll=null, attackFromId=null;
 let view={scale:.6,x:0,y:0};
 let bc=null, applyingRemote=false;
 const HOSTED_MESA_URL='https://le-lucas.github.io/Projeto_Zeus/mesa-teste.html';
@@ -730,7 +759,7 @@ let hostEpoch='',lastHostEpoch='';
 
 function defaultState(room){
  return {room,map:'mapa-baixa-luz',grid:true,gridSize:64,snap:true,locked:false,
-  tokens:[],sheets:{},sceneAssets:[],fog:[],drawings:[],initiative:[],turn:0,combat:{active:false,round:1},owners:{},log:[],backgrounds:[],gmNotes:{scene:'',tokens:{},events:[]},
+  tokens:[],sheets:{},sceneAssets:[],fog:[],drawings:[],initiative:[],turn:0,combat:{active:false,round:1},attacks:[],removedAttackIds:[],owners:{},log:[],backgrounds:[],gmNotes:{scene:'',tokens:{},events:[]},
   diceCfg:{diff:6,cancel:true,explode:false,botch:true},ambience:'auto',removedTokenIds:[],_rev:0};
 }
 function cloneState(st){return JSON.parse(JSON.stringify(st));}
@@ -874,6 +903,7 @@ function publicState(){
  // com token escondido apontava o "age agora" para a pessoa errada.
  const pubTurn=pubInit.findIndex(x=>x.i===out.turn);
  out.turn=pubTurn>=0?pubTurn:Math.min(out.turn,Math.max(0,out.initiative.length-1));
+ out.attacks=(out.attacks||[]).filter(a=>!hiddenIds.has(a.fromId)&&!hiddenIds.has(a.toId));
  out.tokens.forEach(t=>{delete t.ownerClientId;});
  out.log=(out.log||[]).filter(e=>!/\[secreto\]/.test(e.text||''));
  // Biblioteca de fundos é do mestre; jogador só recebe o fundo atual se for imagem própria.
@@ -965,6 +995,22 @@ function mergeClientState(msg){
    if(inc.sheets&&inc.sheets[mine.id])state.sheets[mine.id]=enforcePlayerSheet(state.sheets[mine.id],inc.sheets[mine.id],mine,it);
    assignTokenOwner(mine,sender,senderId);
  }
+ // Ataques: jogador só marca seta saindo do token dele. O mestre
+ // hospedeiro valida atacante/alvo, registra e distribui; seta limpa
+ // pelo mestre/fim da rodada não volta por estado velho do cliente.
+ if(!Array.isArray(state.attacks))state.attacks=[];
+ if(!Array.isArray(state.removedAttackIds))state.removedAttackIds=[];
+ const removedAttackIds=new Set(state.removedAttackIds);
+ (inc.attacks||[]).forEach(a=>{
+   if(!mine||a.fromId!==mine.id||removedAttackIds.has(a.id))return;
+   const target=(state.tokens||[]).find(t=>t.id===a.toId);
+   if(!target||target.hidden||target.id===mine.id)return;
+   if(state.attacks.some(q=>q.id===a.id||(q.fromId===mine.id&&q.toId===target.id&&q.round===state.combat.round)))return;
+   state.attacks.push({id:a.id,fromId:mine.id,toId:target.id,round:state.combat.round,by:sender,t:Date.now()});
+   state.attacks=state.attacks.slice(-80);
+   log('sys','⚔️ '+mine.name+' ataca '+target.name+' (rodada '+state.combat.round+').');
+   gmEvent('ataque',mine.name,'ataca '+target.name+' na rodada '+state.combat.round+' (marcado por '+sender+').');
+ });
  // Desenhos: jogador adiciona, não apaga os dos outros (limpar é do mestre).
  const drawKey=d=>JSON.stringify(d.points||[])+'|'+(d.color||'');
  const seenDraw=new Set((state.drawings||[]).map(drawKey));
@@ -979,9 +1025,10 @@ function mergeClientState(msg){
    const curIsSender=cur&&(normName(initOwner(cur))===normName(sender)||normName(cur.name)===normName(sender));
    const expectedPub=(pubIdx.findIndex(x=>x.i===state.turn)+1)%Math.max(1,pubIdx.length);
    if(curIsSender&&inc.turn===expectedPub&&pubIdx[inc.turn]){
-     const prev=cur;state.turn=pubIdx[inc.turn].i;
+     const prev=cur;const oldRound=state.combat.round;state.turn=pubIdx[inc.turn].i;
      if(typeof inc.combat.round==='number')
        state.combat.round=clamp(inc.combat.round,state.combat.round,state.combat.round+1);
+     if(state.combat.round>oldRound)clearAttacks('fim da rodada '+oldRound,false);
      const now=currentInit();
      gmEvent('iniciativa',now.name,'turno recebido de '+prev.name+' (passado por '+sender+'); rodada '+state.combat.round+'.');
    }
@@ -1173,6 +1220,8 @@ function ensureCombat(){
  if(!state.combat||typeof state.combat!=='object')state.combat={active:state.initiative.length>0,round:1};
  if(typeof state.combat.round!=='number'||state.combat.round<1)state.combat.round=1;
  if(typeof state.turn!=='number'||state.turn<0||state.turn>=Math.max(1,state.initiative.length))state.turn=0;
+ if(!Array.isArray(state.attacks))state.attacks=[];
+ if(!Array.isArray(state.removedAttackIds))state.removedAttackIds=[];
  if(!Array.isArray(state.removedTokenIds))state.removedTokenIds=[];
  return state.combat;
 }
@@ -1450,6 +1499,65 @@ function isMyTurn(){
  return normName(initOwner(cur))===mine||normName(cur.name)===mine;
 }
 function canPassTurn(){return !!(state&&state.combat&&state.combat.active&&state.initiative.length&&(me.role==='gm'||isMyTurn()));}
+function clearAttacks(reason,announce=true){
+ ensureCombat();
+ const old=state.attacks||[];
+ if(old.length){
+   state.removedAttackIds=[...(state.removedAttackIds||[]),...old.map(a=>a.id)].slice(-300);
+   state.attacks=[];
+   if(announce)log('sys','🏹 Setas de ataque limpas pelo mestre'+(reason?' ('+reason+')':'')+'.');
+   gmEvent('ataque',me.name,'setas de ataque limpas'+(reason?' — '+reason:'')+'.');
+ }
+ attackFromId=null;
+ return old.length;
+}
+function markAttack(fromId,toId){
+ ensureCombat();
+ const from=state.tokens.find(t=>t.id===fromId),to=state.tokens.find(t=>t.id===toId);
+ if(!from||!to||from.id===to.id)return false;
+ if(!canControlToken(from)){
+   $('#hint').textContent='🔒 '+from.name+' não é seu token. Jogador só marca ataque do próprio personagem; o mestre marca qualquer um.';
+   return false;
+ }
+ if(to.hidden&&me.role!=='gm')return false;
+ if((state.attacks||[]).some(a=>a.fromId===from.id&&a.toId===to.id&&a.round===state.combat.round)){
+   $('#hint').textContent='⚔️ '+from.name+' já está atacando '+to.name+' nesta rodada.';
+   return true;
+ }
+ state.attacks.push({id:uid(),fromId:from.id,toId:to.id,round:state.combat.round,by:me.name,t:Date.now()});
+ state.attacks=state.attacks.slice(-80);
+ log('sys','⚔️ '+from.name+' ataca '+to.name+' (rodada '+state.combat.round+').');
+ gmEvent('ataque',from.name,'ataca '+to.name+' na rodada '+state.combat.round+' (marcado por '+me.name+').');
+ $('#hint').textContent='⚔️ '+from.name+' → '+to.name+'. A seta fica até o fim da rodada'+(me.role==='gm'?' ou você limpar em 🏹 Setas.':'.');
+ fx('select');
+ renderAttacks();renderTokens();save();
+ return true;
+}
+function renderAttacks(){
+ const svg=$('#attackSvg');if(!svg||!state)return;
+ ensureCombat();svg.innerHTML='';
+ const byId=new Map((state.tokens||[]).map(t=>[t.id,t]));
+ (state.attacks||[]).forEach(a=>{
+   const from=byId.get(a.fromId),to=byId.get(a.toId);
+   if(!from||!to||(me.role!=='gm'&&(from.hidden||to.hidden)))return;
+   const dx=to.x-from.x,dy=to.y-from.y,len=Math.hypot(dx,dy)||1,ux=dx/len,uy=dy/len;
+   const x1=from.x+ux*38,y1=from.y+uy*38,x2=to.x-ux*44,y2=to.y-uy*44;
+   const mx=(x1+x2)/2-uy*Math.min(70,len*.16),my=(y1+y2)/2+ux*Math.min(70,len*.16);
+   const d='M '+x1+' '+y1+' Q '+mx+' '+my+' '+x2+' '+y2;
+   const halo=document.createElementNS('http://www.w3.org/2000/svg','path');
+   halo.setAttribute('d',d);halo.setAttribute('class','attackHalo');svg.appendChild(halo);
+   const line=document.createElementNS('http://www.w3.org/2000/svg','path');
+   line.setAttribute('d',d);line.setAttribute('class','attackLine');svg.appendChild(line);
+   const tx=x2-mx,ty=y2-my,tl=Math.hypot(tx,ty)||1,vx=tx/tl,vy=ty/tl,px=-vy,py=vx;
+   const head=document.createElementNS('http://www.w3.org/2000/svg','polygon');
+   head.setAttribute('points',x2+','+y2+' '+(x2-vx*24+px*11)+','+(y2-vy*24+py*11)+' '+(x2-vx*24-px*11)+','+(y2-vy*24-py*11));
+   head.setAttribute('class','attackHead');svg.appendChild(head);
+   const pulse=document.createElementNS('http://www.w3.org/2000/svg','circle');
+   pulse.setAttribute('cx',to.x);pulse.setAttribute('cy',to.y);pulse.setAttribute('r','34');pulse.setAttribute('class','attackPulse');svg.appendChild(pulse);
+   const title=document.createElementNS('http://www.w3.org/2000/svg','title');
+   title.textContent=from.name+' ataca '+to.name;svg.appendChild(title);
+ });
+}
 function renderTurnDock(){
  const dock=$('#turnDock');if(!dock||!state)return;ensureCombat();
  const cur=currentInit(),nxt=nextInit(),active=state.combat.active&&cur;
@@ -1591,16 +1699,18 @@ function renderTokens(){
    const d=document.createElement('div');
    const mineTok=me.role!=='gm'&&canControlToken(t);
    const lockedTok=me.role!=='gm'&&!canControlToken(t);
-   d.className='token'+(t.npc?' npc':'')+(t.id===selectedId?' sel':'')+(cur&&cur.tokenId===t.id?' turn':'')+(t.hidden?' ghost':'')+(mineTok?' mine':'')+(lockedTok?' locked':'');
-   d.title=me.role==='gm'?(t.name+(tokenOwnerName(t)?' — jogador: '+tokenOwnerName(t):'')):(mineTok?t.name+' — seu personagem: arraste para mover':t.name+' — só o mestre ou o dono move esta peça');
+   const dead=t.hp<=0;
+   d.className='token'+(t.npc?' npc':'')+(t.id===selectedId?' sel':'')+(cur&&cur.tokenId===t.id?' turn':'')+(t.hidden?' ghost':'')+(mineTok?' mine':'')+(lockedTok?' locked':'')+(dead?' dead':'')+(t.id===attackFromId?' attackFrom':'');
+   d.title=(dead?'💀 '+t.name+' — vitalidade zerada. ':'')+(me.role==='gm'?(t.name+(tokenOwnerName(t)?' — jogador: '+tokenOwnerName(t):'')):(mineTok?t.name+' — seu personagem: arraste para mover':t.name+' — só o mestre ou o dono move esta peça'));
    d.style.left=t.x+'px';d.style.top=t.y+'px';d.dataset.id=t.id;
    const pct=t.max>0?clamp(t.hp/t.max*100,0,100):0;
    const initIdx=initiativeIndexForToken(t.id);const initSt=initiativeState(initIdx);
-   d.innerHTML=`${initIdx>=0?`<div class="initBadge ${initSt}" title="${initIdx+1}º na iniciativa${initSt==='now'?' — age agora':initSt==='next'?' — próximo':''}">${initIdx+1}</div>`:''}${mineTok?'<div class="ownerBadge" title="Seu personagem">🎭</div>':lockedTok?'<div class="ownerBadge" title="Só o mestre ou o dono move">🔒</div>':''}<div class="face">${t.img?`<img src="${resolveAsset(t.img)}" alt="">`:`<div style="height:100%;display:grid;place-items:center;font-size:22px;font-weight:800">${escapeHtml(t.name.slice(0,1))}</div>`}</div>
-     <div class="nm">${escapeHtml(t.name)}${t.hidden?' 👁‍🗨':''}</div><div class="hpbar"><i style="width:${pct}%"></i></div>`;
+   d.innerHTML=`${initIdx>=0?`<div class="initBadge ${initSt}" title="${initIdx+1}º na iniciativa${initSt==='now'?' — age agora':initSt==='next'?' — próximo':''}">${initIdx+1}</div>`:''}${mineTok?'<div class="ownerBadge" title="Seu personagem">🎭</div>':lockedTok?'<div class="ownerBadge" title="Só o mestre ou o dono move">🔒</div>':''}${dead?'<div class="deathBadge" title="Vitalidade zerada">💀</div>':''}<div class="face">${t.img?`<img src="${resolveAsset(t.img)}" alt="">`:`<div style="height:100%;display:grid;place-items:center;font-size:22px;font-weight:800">${escapeHtml(t.name.slice(0,1))}</div>`}</div>
+     <div class="nm">${dead?'💀 ':''}${escapeHtml(t.name)}${t.hidden?' 👁‍🗨':''}</div><div class="hpbar"><i style="width:${pct}%"></i></div>`;
    d.addEventListener('pointerdown',ev=>tokenDown(ev,t.id));
    layer.appendChild(d);
  });
+ renderAttacks();
  renderInitBar();
 }
 function renderFog(){
@@ -1673,7 +1783,7 @@ function announceTurn(prefix){
 }
 function startCombat(){
  if(me.role!=='gm'||!state.initiative.length||state.combat.active)return;
- state.combat={active:true,round:1};state.turn=0;fx('initiative');
+ clearAttacks('novo combate',false);state.combat={active:true,round:1};state.turn=0;fx('initiative');
  log('sys','⚔️ Combate iniciado pelo mestre. Rodada 1 — turno de '+currentInit().name+'.');
  gmEvent('iniciativa',currentInit().name,'combate iniciado; rodada 1, primeiro a agir.');
  announceTurn('Combate iniciado.');
@@ -1681,6 +1791,7 @@ function startCombat(){
 }
 function endCombat(){
  if(me.role!=='gm'||!state.combat.active)return;
+ clearAttacks('combate encerrado',false);
  state.combat.active=false;fx('turn');
  log('sys','⏹ Combate encerrado pelo mestre na rodada '+state.combat.round+'.');
  gmEvent('iniciativa',me.name,'combate encerrado na rodada '+state.combat.round+'.');
@@ -1702,12 +1813,12 @@ function passTurn(){
    $('#hint').textContent=state.combat.active&&currentInit()?('Agora é a vez de '+currentInit().name+'. Só esse jogador ou o mestre pode passar o turno.'):'Combate não iniciado.';
    renderTurnDock();return;
  }
- const prev=currentInit();
+ const prev=currentInit();const oldRound=state.combat.round;
  state.turn++;
  let newRound=false;
- if(state.turn>=state.initiative.length){state.turn=0;state.combat.round++;newRound=true;}
+ if(state.turn>=state.initiative.length){state.turn=0;state.combat.round++;newRound=true;clearAttacks('fim da rodada '+oldRound,false);}
  const cur=currentInit();fx('turn');
- log('sys','▶ '+me.name+' passou o turno de '+prev.name+'. '+(newRound?'Rodada '+state.combat.round+' começou. ':'')+'Agora age '+cur.name+'.');
+ log('sys','▶ '+me.name+' passou o turno de '+prev.name+'. '+(newRound?'Rodada '+state.combat.round+' começou e as setas de ataque foram limpas. ':'')+'Agora age '+cur.name+'.');
  gmEvent('iniciativa',cur.name,'turno recebido de '+prev.name+' (passado por '+me.name+'); rodada '+state.combat.round+'.');
  announceTurn(newRound?'Nova rodada.':'Turno passado.');
  renderInit();renderTokens();save();
@@ -1776,7 +1887,7 @@ function renderGmNotes(){
  if(document.activeElement!==tok)tok.value=t?(g.tokens[t.id]||''):'';
  tok.disabled=!t;tok.placeholder=t?('Notas de '+t.name+': segredo, condição, equipamento...'):'Selecione um token no mapa para anotar nele.';
  const filter=$('#gmFilter')?$('#gmFilter').value:'';
- const labels={dano:'💥 dano/cura',equipamento:'🎒 equipamento',rolagem:'🎲 rolagem',iniciativa:'⚔️ iniciativa',nota:'📝 nota',sistema:'⚙️ sistema'};
+ const labels={dano:'💥 dano/cura',equipamento:'🎒 equipamento',rolagem:'🎲 rolagem',iniciativa:'⚔️ iniciativa',ataque:'🏹 ataque',nota:'📝 nota',sistema:'⚙️ sistema'};
  list.innerHTML='';
  const evs=[...g.events].reverse().filter(e=>!filter||e.kind===filter).slice(0,120);
  if(!evs.length)list.innerHTML='<p class="small">Nada registrado ainda. Aplique dano, registre um equipamento ou role um dado.</p>';
@@ -1963,6 +2074,27 @@ function toWorld(ev){const r=$('#stageWrap').getBoundingClientRect();
 let drag=null;
 function tokenDown(ev,id){
  ev.preventDefault();ev.stopPropagation();
+ if(tool==='attack'){
+   const clicked=state.tokens.find(t=>t.id===id);if(!clicked)return;
+   selectToken(id,false);
+   if(!attackFromId){
+     if(!canControlToken(clicked)){
+       $('#hint').textContent='🔒 '+clicked.name+' não é seu token. Jogador só marca ataque do próprio personagem; o mestre marca qualquer um.';
+       return;
+     }
+     attackFromId=id;renderTokens();
+     $('#hint').textContent='⚔️ Atacante: '+clicked.name+'. Agora toque no alvo.';
+     return;
+   }
+   if(attackFromId===id){
+     attackFromId=null;renderTokens();
+     $('#hint').textContent='Marcação de ataque cancelada. Toque no atacante para começar de novo.';
+     return;
+   }
+   const fromId=attackFromId;attackFromId=null;
+   markAttack(fromId,id);
+   return;
+ }
  selectToken(id,false);
  const t=selToken();const p=toWorld(ev);
  if(!canControlToken(t)){
@@ -2084,7 +2216,9 @@ $('#ambSel').onchange=e=>{if(me.role!=='gm'){e.target.value=state.ambience||'aut
 applySoundPrefs();
 $$('#tools [data-tool]').forEach(b=>b.onclick=()=>{
  tool=b.dataset.tool;$$('#tools [data-tool]').forEach(q=>q.classList.toggle('on',q===b));
+ if(tool!=='attack')attackFromId=null;
  const hints={move:'Arraste tokens e o fundo do mapa. Toque num token para a ficha.',
+  attack:'⚔️ Toque no atacante e depois no alvo. Jogador só marca ataque do token dele; mestre marca qualquer um.',
   draw:'Desenhe sobre o mapa com mouse ou dedo.',ruler:'Arraste de um ponto a outro para medir.',
   ping:'Toque no mapa para marcar um ponto para a mesa.',fog:'Arraste um retângulo para cobrir a área dos jogadores.',
   eraseFog:'Arraste sobre a névoa para revelar a área.'};
@@ -2096,6 +2230,14 @@ $('#gridOn').onchange=e=>{if(me.role!=='gm'){e.target.checked=state.grid;return;
 $('#gridSize').oninput=e=>{if(me.role!=='gm'){e.target.value=state.gridSize;return;}state.gridSize=+e.target.value;renderGrid();save();};
 $('#snapOn').onchange=e=>{if(me.role!=='gm'){e.target.checked=state.snap;return;}state.snap=e.target.checked;save();};
 $('#btnClearDraw').onclick=()=>{if(me.role!=='gm')return;state.drawings=[];renderDraw();save();};
+function clearAttacksManual(){
+ if(me.role!=='gm')return;
+ const n=clearAttacks('limpeza manual do mestre');
+ $('#hint').textContent=n?'🏹 '+n+' seta(s) de ataque limpa(s).':'Não havia setas de ataque para limpar.';
+ renderAttacks();renderTokens();save();
+}
+$('#btnClearAttacks').onclick=clearAttacksManual;
+$('#btnClearAttacks2').onclick=clearAttacksManual;
 $('#mapSel').onchange=e=>setBackground(e.target.value,e.target.options[e.target.selectedIndex].text);
 $('#mapUpload').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f||me.role!=='gm')return;
  if(!/^image\//.test(f.type)||f.size>15*1024*1024){alert('Escolha uma imagem de até 15 MB para o fundo.');return;}
@@ -2219,7 +2361,7 @@ $('#tokenHidden').onchange=e=>{const t=selToken();if(t&&me.role==='gm'){t.hidden
 $('#sheetOwner').addEventListener('change',e=>{const t=selToken();if(!t||me.role!=='gm')return;const v=e.target.value.trim();if(v)assignTokenOwner(t,v,'');else{delete state.owners[t.id];t.ownerName='';t.ownerClientId='';}log('sys','Mestre '+(v?'entregou '+t.name+' ao jogador '+v:'tirou o dono de '+t.name)+'.');renderTokens();renderSheet();renderInit();save();});
 $('#btnRemoveToken').onclick=()=>{const t=selToken();if(!t||me.role!=='gm')return;ensureCombat();state.removedTokenIds.push(t.id);
  state.tokens=state.tokens.filter(q=>q.id!==t.id);delete state.sheets[t.id];
- const _curId=currentInit()&&currentInit().id;state.initiative=state.initiative.filter(q=>q.tokenId!==t.id);if(state.owners)delete state.owners[t.id];if(_curId)state.turn=Math.max(0,state.initiative.findIndex(q=>q.id===_curId));if(!state.initiative.length&&state.combat)state.combat.active=false;selectedId=null;pickAttr=null;pickSkill=null;gmEvent('sistema',t.name,'token removido da cena por '+me.name+'.');
+ const _curId=currentInit()&&currentInit().id;state.attacks=(state.attacks||[]).filter(a=>a.fromId!==t.id&&a.toId!==t.id);if(attackFromId===t.id)attackFromId=null;state.initiative=state.initiative.filter(q=>q.tokenId!==t.id);if(state.owners)delete state.owners[t.id];if(_curId)state.turn=Math.max(0,state.initiative.findIndex(q=>q.id===_curId));if(!state.initiative.length&&state.combat)state.combat.active=false;selectedId=null;pickAttr=null;pickSkill=null;gmEvent('sistema',t.name,'token removido da cena por '+me.name+'.');
  renderTokens();renderInit();renderSheet();save();};
 $('#btnRollSheet').onclick=()=>{const t=selToken();if(!t||!canControlToken(t))return;const sh=state.sheets[t.id];
  const pool=(pickAttr?sh.attrs[pickAttr]:0)+(pickSkill?sh.skills[pickSkill]:0);
@@ -2303,7 +2445,7 @@ $('#myTokenSel').onchange=e=>{
  assignTokenOwner(t,me.name,clientId);
  log('sys','🎭 '+me.name+' assumiu o personagem '+t.name+'.');
  renderInit();renderTokens();renderSheet();save();};
-$('#btnInitClear').onclick=()=>{if(me.role!=='gm')return;state.initiative=[];state.turn=0;state.combat={active:false,round:1};
+$('#btnInitClear').onclick=()=>{if(me.role!=='gm')return;clearAttacks('iniciativa limpa',false);state.initiative=[];state.turn=0;state.combat={active:false,round:1};
  log('sys','Mestre limpou a ordem de iniciativa.');gmEvent('iniciativa',me.name,'ordem de iniciativa limpa.');
  renderInit();renderTokens();save();};
 /* anotações do mestre: controles */
