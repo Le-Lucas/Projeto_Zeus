@@ -225,19 +225,147 @@ input[type=range]{accent-color:var(--red)}
  #hint{left:8px;right:8px;bottom:60px;font-size:12px}
  #top .sub{display:none}
 }
+
+/* ===== Refinamento visual aprovado (2026-12-21) =====
+   Fonte de leitura, escrita curta, campos neutros, um botão vermelho
+   principal por tela e brilho só em turno, ataque e morte. */
+:root{--bg:#0d0a0a;--panel:#161212;--panel2:#1e1919;--red:#e0525e;--red2:#b01e2c;--txt:#f2ece8;--mut:#b3a6a0;--cyan:#5fc7cc;--gold:#e0aa4e;--line:#3a3030}
+html,body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:15px;line-height:1.45}
+button,input,select,textarea{background:#211b1b;border:1px solid #3d3333;border-radius:10px;padding:10px 12px}
+button{font-weight:550}
+button.primary{background:var(--red2);border-color:transparent;color:#fff;font-weight:650;letter-spacing:0}
+button.primary:hover{background:#c22434}
+button.on{background:#332426;border-color:#7a3a40;color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid rgba(224,82,94,.55);outline-offset:2px}
+input:focus,select:focus,textarea:focus{border-color:#8a5a5a;outline:none;box-shadow:0 0 0 3px rgba(176,30,44,.18)}
+h1,h2,h3{letter-spacing:0;font-weight:650}
+h3{font-size:15px;margin:18px 0 8px}
+h3:first-child{margin-top:0}
+.small{font-size:13px;line-height:1.55}
+.row label{font-size:13.5px}
+/* mono só em código e números */
+#gateCode,#roomCode,.inviteBadge .room,.die,input[type=number],.initNum,.token .initBadge,.initChip .n,#rulerLabel,.rollFloat{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+/* topo e ferramentas */
+#top{background:#141010;border-bottom:1px solid #2c2424;padding:8px 14px}
+#top .logo{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--red2);color:#fff;font-weight:750;letter-spacing:0;font-size:16px}
+#top .sub{color:var(--txt);font-size:14.5px;font-weight:600}
+#roomInfo{font-size:13.5px}
+#roomCode{color:var(--txt);letter-spacing:.06em}
+#tools{background:#141010;border-right:1px solid #2c2424;padding:10px 6px;gap:4px}
+#tools button{background:transparent;border-color:transparent;color:var(--mut);font-size:11px;padding:10px 1px;border-radius:10px}
+#tools button.on{background:#2a2020;border-color:transparent;color:#fff}
+#tools .sep{border-top:1px solid #2c2424}
+/* mesa: brilho fica em turno, ataque e morte */
+.sceneAsset .assetArt{border:1px solid rgba(255,255,255,.16);box-shadow:0 5px 14px rgba(0,0,0,.55)}
+.assetGhost img{border:1px solid rgba(255,255,255,.25)}
+.token .face{border-width:2px;border-color:#7fb7ba;box-shadow:0 4px 12px rgba(0,0,0,.65)}
+.token.npc .face{border-color:#c04a52}
+.token .nm{font-weight:600}
+.token .ownerBadge{background:#1e2a2b;border-color:#4a7a7d;color:#a8d8da;box-shadow:0 2px 8px rgba(0,0,0,.6)}
+#hint{background:rgba(22,18,18,.94);border:1px solid #3a3030;border-radius:10px;padding:9px 12px;font-size:13.5px}
+#zoomBtns button{background:rgba(22,18,18,.94);border-color:#3a3030}
+#initBar{background:rgba(20,16,16,.94);border:1px solid #3a3030;border-radius:12px}
+#initBar .initTitle{letter-spacing:0;font-size:12.5px}
+.initChip{background:#241d1d;border-color:#453838;font-weight:600}
+.initChip .n{background:#171313;border-color:#453838}
+#btnNextTurnBar{background:var(--red2);border-color:transparent;font-weight:650}
+#presenceBar{background:#141010;border-top:1px solid #2c2424;font-size:13.5px;padding:8px 14px}
+#presenceBar .dot{box-shadow:none}
+#presenceBar b{color:var(--txt);font-weight:650}
+#presenceToast{border:1px solid #453838;border-radius:12px;background:#211b1b;box-shadow:0 14px 36px rgba(0,0,0,.55);font-weight:600}
+#presenceToast.leave{border-color:#7a3a40;background:#241719}
+/* painel e abas */
+#side{background:var(--panel);border-left:1px solid #2c2424}
+#panelBar{background:var(--panel);border-bottom:1px solid #2c2424;padding:10px}
+#btnBackBoard{background:#262020;border-color:#3d3333;color:var(--txt);font-weight:600;letter-spacing:0;font-size:14.5px}
+#panelTitle{letter-spacing:0;font-size:13.5px;font-weight:600;color:var(--mut)}
+#btnSound.on{background:#332426;border-color:#7a3a40;color:#fff}
+#turnDock{background:#1a1515;border-bottom:1px solid #2c2424;padding:12px 14px}
+#turnDockTitle{letter-spacing:0;font-size:13px;font-weight:600}
+#turnDockMain{font-size:17px;font-weight:700}
+#tabs{border-bottom:1px solid #2c2424}
+#tabs button{padding:12px 2px;font-size:13.5px;font-weight:550}
+#tabs button.on{background:transparent;color:var(--txt);box-shadow:inset 0 -2px var(--red2)}
+.tabPage{padding:16px}
+.soundBox,.cloudBox,.tokenPhoto{background:#1b1616;border:1px solid #332a2a;border-radius:12px;padding:12px}
+.creationBox{border:1px solid #4a3d2c;border-radius:12px;background:rgba(224,170,78,.05);padding:12px}
+.creationBox.done{border-color:#33503c;background:rgba(61,220,132,.05)}
+.groupTitle{color:var(--mut);letter-spacing:0;font-size:13px;font-weight:650}
+.die{border:1px solid #3d3333;border-radius:10px;background:#1b1616;font-weight:700}
+#diceResult{font-weight:700}
+.dots{color:#c04a52;letter-spacing:1px}
+.initItem{border:1px solid #332a2a;border-radius:12px;background:#1b1616;padding:10px}
+.initItem.cur{box-shadow:none;background:#241d14}
+.initItem.next{border-color:#3d4a4a}
+.initNum{background:#171313;border:1px solid #453838;font-weight:700}
+.initState{letter-spacing:0;font-size:12px}
+.logItem{border-left:2px solid #453838;background:#1b1616;border-radius:0 8px 8px 0;padding:7px 10px;font-size:13.5px}
+.logItem.roll{border-left-color:var(--gold)}
+.logItem.sys{border-left-color:#4a7a7d}
+.gmEvent{border-left:2px solid #7a3a40;background:#1b1616;border-radius:0 8px 8px 0;padding:8px 10px;font-size:13.5px}
+.gmKind{border:1px solid #453838;color:var(--mut)}
+.bgItem{background:#1b1616}
+.bgItem.on{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.presetGrid button,.assetGrid button{text-align:left}
+.assetGrid button .ai img{background:#120e0e}
+.tokenPhotoPreview{border:2px solid #4a7a7d}
+/* entrada */
+#gate{background:#0d0a0a;padding:16px}
+.gateCard{background:#171313;border:1px solid #332a2a;border-radius:18px;padding:28px;box-shadow:0 18px 48px rgba(0,0,0,.5)}
+.gateMark{width:44px;height:44px;border-radius:11px;background:var(--red2);color:#fff;display:grid;place-items:center;font-size:23px;font-weight:750;margin-bottom:20px}
+.gateCard h1{color:var(--txt);font-size:27px;line-height:1.15}
+.gateCard p{font-size:14.5px;line-height:1.5;margin:8px 0 20px}
+.gateCard label.small{display:block;margin-bottom:6px}
+.gateCard input{padding:13px;margin:0 0 16px;border-radius:11px;font-size:16px}
+.gateCard .big{padding:14px;margin:4px 0 10px;font-size:16px;border-radius:12px}
+.rolePick button{padding:12px}
+.inviteBadge{border:1px solid #3d3333;background:#1e1919;border-radius:12px;padding:13px 15px;margin:0 0 20px;box-shadow:none}
+.inviteBadge b{color:var(--txt);letter-spacing:0;font-weight:650}
+.inviteBadge .room{color:var(--txt);font-size:16px;letter-spacing:.08em}
+.gateCard input[readonly]{color:var(--txt);border-color:#3d3333;background:#1b1616;letter-spacing:.08em}
+.accountBox{border:none;border-top:1px solid #332a2a;border-radius:0;padding:16px 0 0;margin:18px 0 0;background:transparent}
+.accountBox summary{color:var(--mut);font-size:14.5px;letter-spacing:0;padding:4px 0}
+.accountBox summary:after{content:"  ›";color:var(--mut)}
+.accountBox[open] summary{color:var(--txt)}
+.accountBox h3{color:var(--txt);font-size:14.5px;letter-spacing:0}
+.accountBox input{margin:0 0 12px}
+#accountStatus{color:var(--mut)}
+/* popups */
+#zeusModal{background:rgba(5,3,3,.72);backdrop-filter:none}
+.zeusModalCard{background:#1a1515;border:1px solid #3d3333;border-radius:18px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+.zeusModalCard:before{display:none}
+.zeusModalEyebrow{color:var(--mut);font-size:12.5px;font-weight:600;letter-spacing:.03em;margin-bottom:16px}
+#zeusModalIcon{border:1px solid #3d3333;background:#241d1d;box-shadow:none}
+#zeusModalTitle{font-size:19px;font-weight:700}
+#zeusModalMsg{line-height:1.55}
+#zeusModalInput,#zeusModalText{background:#211b1b;border-color:#3d3333;padding:13px}
+.zeusModalActions button{padding:13px 14px;border-radius:11px}
+@media(max-width:820px){
+ #tools{flex-basis:70px;width:70px}
+ #tools button{font-size:10.5px}
+ .tabPage{padding:14px}
+ #tabs button{font-size:12.5px;padding:12px 1px}
+}
+@media(max-width:520px){
+ #gate{padding:12px}
+ .gateCard{padding:22px 20px;border-radius:16px}
+ .gateCard h1{font-size:25px}
+ .zeusModalCard{padding:20px}
+}
+
 </style>
 </head>
 <body>
 <div id="gate">
  <div class="gateCard">
-  <h1>PROJETO ZEUS</h1>
-  <h2 style="font-size:16px;color:var(--txt)">MESA VIRTUAL — CIDADE CINZA</h2>
+  <div class="gateMark" aria-hidden="true">Z</div>
+  <h1>Mesa Virtual Zeus</h1>
   <p id="gateIntro">Crie uma sala ou entre com um código.</p>
   <div class="inviteBadge" id="inviteBadge" hidden>
-    <b>🎭 CONVITE DE JOGADOR</b><br>
+    <b>Convite de jogador</b><br>
     <span class="small">Sala</span> <span class="room" id="inviteRoomCode">—</span>
   </div>
-  <label class="small">Seu nome / personagem</label>
+  <label class="small">Seu nome ou personagem</label>
   <input id="gateName" placeholder="Ex.: Glorya" autocomplete="off">
   <label class="small" id="roleLabel">Papel</label>
   <div class="rolePick" id="rolePick" style="margin:6px 0 12px">
@@ -245,10 +373,10 @@ input[type=range]{accent-color:var(--red)}
     <button id="rolePlayer">🎭 Jogador</button>
   </div>
   <label class="small" id="onlineRow" style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="onlineOn" checked style="width:auto;margin:0"> Sala online</label>
-  <button class="primary big" id="btnCreate">CRIAR SALA NOVA</button>
-  <div class="row" id="gateDivider"><span class="small grow" style="text-align:center">— ou entrar numa sala —</span></div>
+  <button class="primary big" id="btnCreate">Criar sala nova</button>
+  <div class="row" id="gateDivider"><span class="small grow" style="text-align:center">ou entre numa sala</span></div>
   <input id="gateCode" placeholder="Código da sala (ex.: ZEUS42AB)" autocomplete="off" style="text-transform:uppercase">
-  <button class="big" id="btnJoin">ENTRAR NA SALA</button>
+  <button class="big" id="btnJoin">Entrar na sala</button>
   <details class="accountBox" id="accountBox">
     <summary>🔐 Conta Zeus</summary>
     <p class="small" id="accountStatus" hidden></p>
@@ -259,8 +387,8 @@ input[type=range]{accent-color:var(--red)}
       <input id="accountPass" type="password" placeholder="Mínimo 6 caracteres" autocomplete="current-password">
       <label class="small" id="accountBirthLabel">Data de nascimento</label>
       <input id="accountBirth" type="date" autocomplete="bday">
-      <div class="row"><button id="btnAccountLogin" class="primary">ENTRAR NA CONTA</button><button id="btnAccountRegister">CRIAR CONTA</button></div>
-      <div class="row"><button id="btnAccountReset">Esqueci minha senha</button><button id="btnAccountLogout" hidden>SAIR DA CONTA</button></div>
+      <div class="row"><button id="btnAccountLogin" class="primary">Entrar na conta</button><button id="btnAccountRegister">Criar conta</button></div>
+      <div class="row"><button id="btnAccountReset">Esqueci minha senha</button><button id="btnAccountLogout" hidden>Sair da conta</button></div>
     </div>
   </details>
  </div>
@@ -268,7 +396,7 @@ input[type=range]{accent-color:var(--red)}
 
 <div id="app" hidden>
  <div id="top">
-  <span class="logo">ZEUS</span><span class="sub">MESA VIRTUAL // TERMINAL DA CÚPULA</span>
+  <span class="logo" aria-hidden="true">Z</span><span class="sub">Mesa Virtual Zeus</span>
   <div id="roomInfo">
     <span><span id="syncDot"></span> <span id="syncTxt">local</span></span>
     <span>Sala <b id="roomCode">—</b></span>
@@ -305,18 +433,18 @@ input[type=range]{accent-color:var(--red)}
     </div>
     <div id="initBar" aria-label="Ordem de iniciativa"></div>
     <div id="rulerLabel"></div>
-    <div id="hint">Arraste um token. Toque nele para abrir a ficha. Arraste o fundo para mover o mapa; pinça ou botões para zoom.</div>
+    <div id="hint">Arraste um token para mover. Toque nele para abrir a ficha.</div>
     <div id="zoomBtns"><button id="zoomOut">−</button><button id="zoomFit">⌂</button><button id="zoomIn">+</button></div>
   </section>
 
   <aside id="side">
     <div id="panelBar">
       <button id="btnBackBoard">← Menu Cena</button><button id="btnShowBoard" title="Fechar o painel e ver só o tabuleiro">Tabuleiro</button>
-      <span id="panelTitle">CENA</span>
+      <span id="panelTitle">Cena</span>
       <button id="btnClosePanel" title="Fechar o painel e ver o tabuleiro">✕</button>
     </div>
     <section id="turnDock" aria-label="Controle de turno">
-      <div id="turnDockTitle">⚔️ COMBATE</div>
+      <div id="turnDockTitle">Combate</div>
       <div id="turnDockMain">Sem iniciativa</div>
       <div id="turnDockSub">O mestre monta a ordem na aba Iniciativa.</div>
       <div class="row" id="claimRow" hidden><label>Meu personagem</label><select id="myTokenSel" class="grow"></select></div>
@@ -337,7 +465,7 @@ input[type=range]{accent-color:var(--red)}
     </div>
 
     <div class="tabPage on" id="tab-scene">
-      <h3>CENA</h3>
+      <h3>Cena</h3>
       <div class="row gmOnly"><label>Mapa</label>
         <select id="mapSel" class="grow">
           <option value="mapa-baixa-luz">Baixa Luz</option>
@@ -346,21 +474,21 @@ input[type=range]{accent-color:var(--red)}
         </select>
       </div>
       <div class="row gmOnly"><label class="grow">Mapa próprio (imagem)</label><input type="file" id="mapUpload" accept="image/*" class="grow"></div>
-      <p class="small">Um fundo fica ativo por vez no tabuleiro, mas dá para guardar vários fundos da sala e trocar com um toque, sem perder tokens, névoa nem desenhos.</p>
+      <p class="small">Troque o fundo sem perder tokens, névoa ou desenhos.</p>
       <div class="bgLib" id="bgLib"></div>
       <div class="row"><label><input type="checkbox" id="gridOn" checked> Grade</label>
         <label>Tamanho <input type="range" id="gridSize" min="32" max="128" step="8" value="64"></label>
         <label><input type="checkbox" id="snapOn" checked> Encaixar</label></div>
-      <h3 class="gmOnly" style="margin-top:16px">PERSONAGENS PRONTOS</h3>
+      <h3 class="gmOnly">Personagens prontos</h3>
       <p class="small gmOnly">Toque para colocar na cena com ficha. Alice aparece só como fachada da ONG.</p>
       <div class="presetGrid gmOnly" id="presets"></div>
       <div class="row gmOnly"><input id="newTokenName" class="grow" placeholder="Nome de token novo"><button id="btnAddToken">+ Token</button></div>
-      <h3 class="gmOnly" style="margin-top:16px">🧰 ASSETS DE CENÁRIO E ITENS</h3>
-      <p class="small gmOnly">Arraste um asset para o mapa ou toque para colocar no centro. Depois arraste na mesa para mover. Eles ficam abaixo dos tokens e só o mestre move.</p>
+      <h3 class="gmOnly">Assets de cenário e itens</h3>
+      <p class="small gmOnly">Arraste para o mapa ou toque para colocar no centro. Só o mestre move.</p>
       <div class="row gmOnly"><label>Categoria</label><select id="assetCat" class="grow"><option value="all">Todos</option><option value="cenario">Cenário</option><option value="item">Itens</option><option value="perigo">Perigos e marcadores</option></select></div>
       <div class="assetGrid gmOnly" id="assetLib"></div>
       <div id="assetControls" class="gmOnly" hidden>
-        <h3 style="margin-top:12px">ASSET SELECIONADO</h3>
+        <h3>Asset selecionado</h3>
         <p class="small" id="assetSelName"></p>
         <div class="row"><label>Tamanho</label><input type="range" id="assetSize" min="36" max="320" step="4" value="96" class="grow"><span id="assetSizeTxt"></span></div>
         <div class="row"><label>Girar</label><input type="range" id="assetRot" min="-180" max="180" step="5" value="0" class="grow"><span id="assetRotTxt"></span></div>
@@ -368,18 +496,18 @@ input[type=range]{accent-color:var(--red)}
         <div class="row"><button id="btnAssetFront" class="grow">Trazer p/ frente</button><button id="btnAssetBack" class="grow">Enviar p/ trás</button></div>
         <div class="row"><button id="btnAssetDup" class="grow">Duplicar</button><button id="btnAssetRemove" class="grow">Remover asset</button></div>
       </div>
-      <h3 style="margin-top:16px">SALA</h3>
+      <h3>Sala</h3>
       <div class="row gmOnly"><label><input type="checkbox" id="lockRoom"> Trancar sala (ninguém novo entra)</label></div>
       <div class="row"><button id="btnExport" class="grow">Exportar estado</button><label class="grow gmOnly" style="text-align:center;border:1px solid var(--line);border-radius:6px;padding:8px;background:#241719;cursor:pointer">Importar<input type="file" id="importFile" accept=".json" hidden></label></div>
       <div class="cloudBox gmOnly" id="cloudBox">
-        <h3>☁️ SALA NA CONTA ZEUS</h3>
+        <h3>Sala na Conta Zeus</h3>
         <p class="small" id="cloudStatus">Entre na Conta Zeus para salvar ou carregar a sala.</p>
         <div class="row"><button id="btnCloudSave" class="grow" disabled>Salvar sala na conta</button><button id="btnCloudLoad" class="grow" disabled>Carregar da conta</button></div>
       </div>
       <p class="small" id="presenceTxt">Presença: veja o rodapé — quem está online aparece ali com papel.</p>
-      <h3 style="margin-top:16px">🔊 SOM DA MESA</h3>
+      <h3>Som da mesa</h3>
       <div class="soundBox">
-        <div class="row"><button id="btnSoundToggle" class="primary grow">🔇 Ligar som neste aparelho</button>
+        <div class="row"><button id="btnSoundToggle" class="grow">🔇 Ligar som neste aparelho</button>
           <button id="btnMute">Mudo</button></div>
         <div class="row"><label>Volume</label><input type="range" id="soundVol" min="0" max="100" value="70"><span id="soundVolTxt">70%</span></div>
         <div class="row"><label><input type="checkbox" id="soundAmb" checked> Ambiente da cena</label>
@@ -392,14 +520,14 @@ input[type=range]{accent-color:var(--red)}
             <option value="setor7">Setor 7 — laboratório</option>
             <option value="none">Sem ambiente</option>
           </select></div>
-        <p class="small">O som é gerado no próprio aparelho, sem internet e sem tocar sozinho: cada pessoa liga, ajusta o volume ou deixa mudo no seu. O mestre escolhe o clima da cena; trocar de mapa troca o ambiente.</p>
+        <p class="small">Cada pessoa liga e ajusta o som no próprio aparelho.</p>
       </div>
     </div>
 
     <div class="tabPage" id="tab-sheet">
-      <button class="primary sheetBack" id="btnSheetBack">← Voltar ao menu Cena / cenário</button>
-      <h3 id="sheetTitle">FICHA</h3>
-      <p class="small">Selecione um token no mapa. Toque num atributo e numa habilidade para montar a parada; depois role nos Dados ou no botão abaixo.</p>
+      <button class="sheetBack" id="btnSheetBack">← Voltar ao menu Cena / cenário</button>
+      <h3 id="sheetTitle">Ficha</h3>
+      <p class="small">Toque num atributo e numa habilidade para montar a parada.</p>
       <div class="row"><input id="sheetName" class="grow" placeholder="Nome"><input id="sheetConcept" class="grow" placeholder="Conceito"></div>
       <div class="tokenPhoto" id="tokenPhotoBox">
         <div class="tokenPhotoPreview" id="tokenPhotoPreview">?</div>
@@ -412,7 +540,7 @@ input[type=range]{accent-color:var(--red)}
       <div class="row"><label>Vitalidade</label><input type="number" id="sheetHp"><span>/</span><input type="number" id="sheetHpMax">
       <label>Vontade</label><input type="number" id="sheetWill" min="0" max="10"></div>
       <section class="creationBox" id="creationBox">
-        <h3>CRIAÇÃO STORYTELLER</h3>
+        <h3>Criação Storyteller</h3>
         <p class="small" id="creationTxt">Pontuação básica definida: atributos 7/5/3, habilidades 13/9/5, virtudes 7. Sem ponto a torto e direito.</p>
         <div class="creationGrid">
           <label>Atributos primários (7)<select id="attrPrimary"><option value="fisicos">Físicos</option><option value="sociais">Sociais</option><option value="mentais">Mentais</option></select></label>
@@ -429,9 +557,9 @@ input[type=range]{accent-color:var(--red)}
           <div class="row"><button id="btnReopenCreation" class="grow">Reabrir criação</button><button id="btnResetCreation" class="grow">Reiniciar pontos</button></div>
         </div>
       </section>
-      <h3 style="margin-top:12px">ATRIBUTOS</h3><div class="attrGrid" id="attrs"></div>
-      <h3>HABILIDADES</h3><div class="attrGrid" id="skills"></div>
-      <h3>VIRTUDES</h3><div class="attrGrid" id="virtues"></div>
+      <h3>Atributos</h3><div class="attrGrid" id="attrs"></div>
+      <h3>Habilidades</h3><div class="attrGrid" id="skills"></div>
+      <h3>Virtudes</h3><div class="attrGrid" id="virtues"></div>
       <div class="row"><span class="grow" id="poolTxt">Parada: 0 dados</span><button class="primary" id="btnRollSheet">🎲 Rolar parada</button></div>
       <label class="small">Notas / vantagens do universo</label>
       <textarea id="sheetNotes" placeholder="Qualidades, defeitos, equipamentos, segredos..."></textarea>
@@ -442,22 +570,22 @@ input[type=range]{accent-color:var(--red)}
     </div>
 
     <div class="tabPage" id="tab-dice">
-      <h3>DADOS STORYTELLER — d10</h3>
+      <h3>Dados Storyteller (d10)</h3>
       <div class="row"><label>Parada</label><input type="number" id="dicePool" min="1" max="30" value="5">
       <label>Dificuldade</label><input type="number" id="diceDiff" min="2" max="10" value="6"></div>
       <div class="row"><label><input type="checkbox" id="cfgCancel" checked> 1 cancela sucesso</label>
       <label><input type="checkbox" id="cfgExplode"> 10 explode</label>
       <label><input type="checkbox" id="cfgBotch" checked> Falha crítica</label></div>
       <div class="row gmOnly"><label><input type="checkbox" id="secretRoll"> Rolagem secreta (só mestre)</label></div>
-      <button class="primary" id="btnRoll" style="width:100%;padding:14px;font-size:16px">🎲 ROLAR</button>
+      <button class="primary" id="btnRoll" style="width:100%;padding:14px;font-size:16px">🎲 Rolar</button>
       <div class="row"><button id="btnReroll" class="grow">Repetir última</button><button id="btnRollPlus" class="grow">Rolar com +1 dado</button></div>
       <div class="diceFaces" id="diceFaces"></div>
       <div id="diceResult"></div>
-      <p class="small">Regra configurável pelo mestre: dificuldade, cancelamento, explosão e falha crítica ficam salvos na sala.</p>
+      <p class="small">Dificuldade e regras ficam salvas na sala.</p>
     </div>
 
     <div class="tabPage" id="tab-init">
-      <h3>INICIATIVA</h3>
+      <h3>Iniciativa</h3>
       <p class="small" id="initHelp">O mestre indica a ordem ao sistema. Dourado age agora, ciano é o próximo e verde já agiu.</p>
       <div class="gmOnly">
         <div class="row"><button id="btnInitFromTokens" class="grow">🎲 Rolar dos tokens (1d10+Prontidão)</button></div>
@@ -473,11 +601,11 @@ input[type=range]{accent-color:var(--red)}
     </div>
 
     <div class="tabPage" id="tab-gm">
-      <h3>👑 ANOTAÇÕES DO MESTRE</h3>
+      <h3>Anotações do mestre</h3>
       <p class="small">Só o mestre vê este painel. Tudo fica salvo na sala automaticamente.</p>
       <label class="small">Notas da cena</label>
       <textarea id="gmSceneNotes" placeholder="Segredos da cena, pistas, o que os jogadores ainda não sabem..."></textarea>
-      <h3 style="margin-top:14px" id="gmTokenTitle">TOKEN SELECIONADO</h3>
+      <h3 style="margin-top:14px" id="gmTokenTitle">Token selecionado</h3>
       <p class="small">Toque num token no mapa para anotar e registrar nele.</p>
       <textarea id="gmTokenNotes" placeholder="Notas deste personagem/NPC: dano escondido, segredo, equipamento, condição..."></textarea>
       <div class="row"><label>Dano/cura</label><input type="number" id="gmAmount" value="1" min="1" max="99">
@@ -486,8 +614,8 @@ input[type=range]{accent-color:var(--red)}
         <button id="gmUseItem">Registrar uso</button></div>
       <div class="row"><input id="gmQuickNote" class="grow" placeholder="Anotação rápida na linha do tempo...">
         <button id="gmAddNote">Anotar</button></div>
-      <h3 style="margin-top:14px">LINHA DO TEMPO DO MESTRE</h3>
-      <p class="small">Dano, cura, equipamento, rolagens e iniciativa entram sozinhos, com quem e quando. Dá para editar ou apagar cada registro.</p>
+      <h3>Linha do tempo do mestre</h3>
+      <p class="small">Dano, cura, equipamento e rolagens entram sozinhos.</p>
       <div class="row"><select id="gmFilter" class="grow">
         <option value="">Tudo</option><option value="dano">Dano/cura</option><option value="equipamento">Equipamento</option>
         <option value="rolagem">Rolagens</option><option value="iniciativa">Iniciativa</option><option value="ataque">Ataques</option><option value="nota">Notas</option>
@@ -496,7 +624,7 @@ input[type=range]{accent-color:var(--red)}
     </div>
 
     <div class="tabPage" id="tab-log">
-      <h3>REGISTRO DA SALA</h3>
+      <h3>Registro da sala</h3>
       <div id="logList"></div>
       <div class="row"><input id="chatInput" class="grow" placeholder="Mensagem rápida..."><button id="btnChat">Enviar</button></div>
     </div>
@@ -507,7 +635,7 @@ input[type=range]{accent-color:var(--red)}
 <div id="presenceToast" role="status" aria-live="polite"></div>
 <div id="zeusModal" hidden>
  <div class="zeusModalCard" role="dialog" aria-modal="true" aria-labelledby="zeusModalTitle" aria-describedby="zeusModalMsg">
-  <div class="zeusModalEyebrow">TERMINAL DA CÚPULA // MESA VIRTUAL</div>
+  <div class="zeusModalEyebrow">Mesa Virtual Zeus</div>
   <div class="zeusModalHead"><div id="zeusModalIcon" aria-hidden="true">⚠️</div><h2 id="zeusModalTitle">Aviso</h2></div>
   <p id="zeusModalMsg"></p>
   <div id="zeusModalField" hidden>
@@ -1470,7 +1598,7 @@ function enter(room,create){
 }
 
 /* ---------- voltar ao tabuleiro ---------- */
-const TAB_NAMES={scene:'CENA',sheet:'FICHA',dice:'DADOS',init:'INICIATIVA',log:'REGISTRO',gm:'👑 MESTRE'};
+const TAB_NAMES={scene:'Cena',sheet:'Ficha',dice:'Dados',init:'Iniciativa',log:'Registro',gm:'Mestre'};
 function backToBoard(){
   // Da ficha (ou qualquer aba) volta ao MENU CENA, onde se altera cenário,
   // mapa, grade e tokens prontos. No celular o painel continua aberto
@@ -1718,7 +1846,7 @@ function renderTurnDock(){
  const dock=$('#turnDock');if(!dock||!state)return;ensureCombat();
  const cur=currentInit(),nxt=nextInit(),active=state.combat.active&&cur;
  dock.classList.toggle('mine',!!(active&&me.role!=='gm'&&isMyTurn()));
- $('#turnDockTitle').textContent=me.role==='gm'?'👑 MESTRE — CONTROLE DO COMBATE':'🎭 SEU TURNO';
+ $('#turnDockTitle').textContent=me.role==='gm'?'Controle do combate':'Seu turno';
  if(!state.initiative.length){
    $('#turnDockMain').textContent='Sem iniciativa';
    $('#turnDockSub').textContent=me.role==='gm'?'Role ou monte a ordem na aba Iniciativa e inicie o combate.':'Aguardando o mestre montar a iniciativa.';
@@ -1752,7 +1880,7 @@ function renderInitBar(){
  const list=state.initiative||[];
  bar.classList.toggle('show',list.length>0);bar.innerHTML='';
  if(!list.length)return;
- const title=document.createElement('span');title.className='initTitle';title.textContent=state.combat.active?('RODADA '+state.combat.round):'INICIATIVA';bar.appendChild(title);
+ const title=document.createElement('span');title.className='initTitle';title.textContent=state.combat.active?('Rodada '+state.combat.round):'Iniciativa';bar.appendChild(title);
  list.forEach((it,i)=>{
    const st=initiativeState(i);
    const chip=document.createElement('button');chip.className='initChip '+st;
@@ -1890,7 +2018,7 @@ function renderInit(){
  state.initiative.forEach((it,i)=>{
    const st=initiativeState(i);
    const d=document.createElement('div');d.className='initItem '+(st==='now'?'cur':st);
-   const label=!state.combat.active?'ORDEM PRONTA':st==='now'?'▶ AGE AGORA':st==='next'?'PRÓXIMO':st==='done'?'JÁ AGIU':'AGUARDA';
+   const label=!state.combat.active?'Ordem pronta':st==='now'?'Age agora':st==='next'?'Próximo':st==='done'?'Já agiu':'Aguarda';
    const owner=initOwner(it);
    d.innerHTML=`<span class="initNum">${i+1}</span><span class="grow"><b>${escapeHtml(it.name)}</b>${owner?' <span class="small">('+escapeHtml(owner)+')</span>':''}<br><span class="initState">${label}</span></span><span>${escapeHtml(String(it.val))}</span>`;
    if(me.role==='gm'){
@@ -2039,7 +2167,7 @@ function renderGmNotes(){
  const g=ensureGmNotes();const t=selToken();
  const scene=$('#gmSceneNotes'),tok=$('#gmTokenNotes');
  if(document.activeElement!==scene)scene.value=g.scene||'';
- $('#gmTokenTitle').textContent=t?('TOKEN — '+t.name.toUpperCase()):'TOKEN SELECIONADO';
+ $('#gmTokenTitle').textContent=t?('Token — '+t.name):'Token selecionado';
  if(document.activeElement!==tok)tok.value=t?(g.tokens[t.id]||''):'';
  tok.disabled=!t;tok.placeholder=t?('Notas de '+t.name+': segredo, condição, equipamento...'):'Selecione um token no mapa para anotar nele.';
  const filter=$('#gmFilter')?$('#gmFilter').value:'';
@@ -2075,7 +2203,7 @@ function addPreset(i,x,y,silent){
 function selToken(){return state.tokens.find(t=>t.id===selectedId);}
 function renderSheet(){
  const t=selToken();const sh=t?state.sheets[t.id]:null;
- $('#sheetTitle').textContent=t?('FICHA — '+t.name.toUpperCase()):'FICHA';
+ $('#sheetTitle').textContent=t?('Ficha — '+t.name):'Ficha';
  $('#sheetName').value=sh?sh.name:'';$('#sheetConcept').value=sh?sh.concept:'';
  $('#sheetHp').value=t?t.hp:'';$('#sheetHpMax').value=t?t.max:'';$('#sheetHp').dataset.prev=t?t.hp:'';$('#sheetHp').dataset.token=t?t.id:'';
  $('#sheetWill').value=sh?sh.will:'';$('#sheetWill').dataset.prev=sh?sh.will:'';$('#sheetWill').dataset.token=t?t.id:'';$('#sheetNotes').value=sh?sh.notes:'';
@@ -2174,7 +2302,7 @@ function spawnRollFloat(tokenId,suc,botch,who){
  const layer=$('#tokenLayer');if(!layer)return;
  const el=document.createElement('div');
  el.className='rollFloat '+(botch?'botch':suc>0?'':'fail');
- el.textContent=botch?'💀 FALHA CRÍTICA':suc>0?(suc+'S'):'FALHA';
+ el.textContent=botch?'💀 Falha crítica':suc>0?(suc+'S'):'Falha';
  el.style.left=t.x+'px';el.style.top=(t.y-48)+'px';el.style.position='absolute';el.style.zIndex=30;
  layer.appendChild(el);setTimeout(()=>el.remove(),3500);
  const hint=$('#hint');if(hint)hint.textContent='🎲 Rolagem pública de '+t.name+': '+(botch?'falha crítica':suc>0?suc+(suc===1?' sucesso':' sucessos'):'falha')+'. Todos na mesa viram.';
@@ -2195,7 +2323,7 @@ function rollDice(pool,opts={}){
    const req={type:'roll-request',name:me.name,clientId,role:'player',invite:inviteMode,pool,diff:opts.diff,who:opts.who||me.name,tokenId:opts.tokenId||selectedId||''};
    if(hostConn&&hostConn.open)sendPeer(hostConn,req);
    else if(bc){try{bc.postMessage(req);}catch(e){}}
-   $('#diceResult').textContent='ROLANDO…';lastRoll={pool,diff:opts.diff,secret:false};
+   $('#diceResult').textContent='Rolando…';lastRoll={pool,diff:opts.diff,secret:false};
    return;
  }
  const cfg=state.diceCfg;const diff=clamp(opts.diff??cfg.diff,2,10);
@@ -2211,7 +2339,7 @@ function rollDice(pool,opts={}){
  dice.forEach(d=>{const el=document.createElement('div');
    el.className='die'+(d===1?' one':d===10?' ten':d>=diff?' suc':'');el.textContent=d;faces.appendChild(el);});
  const who=opts.who||me.name;
- const verdict=botch?'FALHA CRÍTICA':suc>0?(suc+(suc===1?' sucesso':' sucessos')):'falha';
+ const verdict=botch?'falha crítica':suc>0?(suc+(suc===1?' sucesso':' sucessos')):'falha';
  $('#diceResult').textContent=verdict.toUpperCase()+(cfg.cancel&&ones?` (1s cancelaram ${Math.min(ones,rawSuc)})`:'');
  $('#diceResult').style.color=botch?'var(--red)':suc>0?'#3ddc84':'var(--mut)';
  const secret=me.role==='gm'&&!!opts.secret;if(secret){playFx('dice');setTimeout(()=>playFx(botch?'botch':suc>0?'success':'fail'),420);}else{fx('dice');setTimeout(()=>fx(botch?'botch':suc>0?'success':'fail'),420);}
@@ -2740,7 +2868,7 @@ async function zeusFirebaseInit(){
 }
 function fbErr(e){
  const c=(e&&e.code)||'';
- if(c.includes('email-already-in-use'))return 'Este e-mail já tem conta. Use ENTRAR NA CONTA.';
+ if(c.includes('email-already-in-use'))return 'Este e-mail já tem conta. Use Entrar na conta.';
  if(c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found'))return 'E-mail ou senha não conferem.';
  if(c.includes('weak-password'))return 'Senha fraca: use pelo menos 6 caracteres.';
  if(c.includes('invalid-email'))return 'E-mail inválido.';
@@ -2873,11 +3001,11 @@ function applyGateMode(){
    code.value=inviteRoom;code.readOnly=true;
    code.setAttribute('aria-label','Código da sala do convite');
    if($('#onlineOn'))$('#onlineOn').checked=true;
-   join.textContent='ENTRAR COMO JOGADOR';join.classList.add('primary');
+   join.textContent='Entrar como jogador';join.classList.add('primary');
    $('#gateIntro').textContent='Digite o nome do seu personagem.';
  }else{
    code.readOnly=false;code.removeAttribute('aria-label');
-   join.textContent='ENTRAR NA SALA';join.classList.remove('primary');
+   join.textContent='Entrar na sala';join.classList.remove('primary');
    $('#gateIntro').textContent=GATE_INTRO_DEFAULT;
    setGateRole(me.role==='player'?'player':'gm');
  }
@@ -2893,12 +3021,12 @@ function gateTry(btn,label,fn){
 $('#btnCreate').onclick=()=>{
  if(inviteMode){zeusAlert('Este link é um convite de jogador. Para criar uma sala como mestre, abra a mesa sem o convite.','Convite de jogador','🎭');return;}
  setGateRole('gm');
- gateTry($('#btnCreate'),'CRIANDO SALA…',()=>enter(newCode(),true));};
+ gateTry($('#btnCreate'),'Criando sala…',()=>enter(newCode(),true));};
 $('#btnJoin').onclick=()=>{
  const c=inviteMode?inviteRoom:($('#gateCode').value||'').trim().toUpperCase();
  if(inviteMode)setGateRole('player');
  if(c.length<4){zeusAlert('Digite o código da sala.','Código da sala','🔑');return;}
- gateTry($('#btnJoin'),inviteMode?'ENTRANDO COMO JOGADOR…':'ENTRANDO…',()=>enter(c,false));};
+ gateTry($('#btnJoin'),inviteMode?'Entrando como jogador…':'Entrando…',()=>enter(c,false));};
 $('#gateCode').addEventListener('input',e=>{if(inviteMode)e.target.value=inviteRoom;});
 $('#gateName').addEventListener('keydown',e=>{if(e.key==='Enter')(inviteMode?$('#btnJoin'):$('#btnCreate')).click();});
 $('#gateCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#btnJoin').click();});
