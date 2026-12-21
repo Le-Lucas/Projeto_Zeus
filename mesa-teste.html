@@ -195,6 +195,12 @@ input[type=range]{accent-color:var(--red)}
 .inviteBadge b{color:#fff;letter-spacing:.08em}.inviteBadge .room{color:var(--gold);font-size:18px;letter-spacing:.14em}
 .inviteBadge p{margin:6px 0 0;font-size:13px}
 .gateCard input[readonly]{color:var(--gold);border-color:var(--red2);background:#160d0f}
+.accountBox{border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0;background:linear-gradient(135deg,rgba(143,22,34,.22),rgba(23,17,17,.96))}
+.accountBox h3{color:var(--red);font-size:14px;letter-spacing:.1em}
+.accountBox input{margin:4px 0 8px}
+.accountBox .row{margin:6px 0}.accountBox .row button{flex:1;padding:11px 6px}
+#accountStatus{color:var(--gold)}
+.cloudBox{border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0;background:var(--panel2)}
 /* popups Zeus (substituem alert/confirm/prompt do navegador) */
 #zeusModal{position:fixed;inset:0;z-index:200;display:grid;place-items:center;padding:16px;background:rgba(3,1,2,.78);backdrop-filter:blur(3px)}
 #zeusModal[hidden]{display:none!important}
@@ -231,6 +237,21 @@ input[type=range]{accent-color:var(--red)}
     <b>🎭 CONVITE DE JOGADOR</b><br>
     <span class="small">Sala</span> <span class="room" id="inviteRoomCode">—</span>
     <p>Este link entra <b>somente como jogador</b>. Não há opção de mestre neste caminho.</p>
+  </div>
+  <div class="accountBox" id="accountBox">
+    <h3>🔐 CONTA ZEUS <span class="small">(opcional)</span></h3>
+    <p class="small" id="accountStatus">Verificando conta… A mesa funciona sem conta.</p>
+    <div id="accountFields">
+      <label class="small">E-mail (seu ID único)</label>
+      <input id="accountEmail" type="email" placeholder="voce@email.com" autocomplete="email">
+      <label class="small">Senha</label>
+      <input id="accountPass" type="password" placeholder="Mínimo 6 caracteres" autocomplete="current-password">
+      <label class="small" id="accountBirthLabel">Data de nascimento (só no cadastro, fica privada)</label>
+      <input id="accountBirth" type="date" autocomplete="bday">
+      <div class="row"><button id="btnAccountLogin" class="primary">ENTRAR NA CONTA</button><button id="btnAccountRegister">CRIAR CONTA</button></div>
+      <div class="row"><button id="btnAccountReset">Esqueci minha senha</button><button id="btnAccountLogout" hidden>SAIR DA CONTA</button></div>
+    </div>
+    <p class="small">Sem CPF. A data de nascimento nunca aparece na mesa. Idade mínima: 13 anos.</p>
   </div>
   <label class="small">Seu nome / personagem</label>
   <input id="gateName" placeholder="Ex.: Glorya" autocomplete="off">
@@ -353,6 +374,11 @@ input[type=range]{accent-color:var(--red)}
       <h3 style="margin-top:16px">SALA</h3>
       <div class="row gmOnly"><label><input type="checkbox" id="lockRoom"> Trancar sala (ninguém novo entra)</label></div>
       <div class="row"><button id="btnExport" class="grow">Exportar estado</button><label class="grow gmOnly" style="text-align:center;border:1px solid var(--line);border-radius:6px;padding:8px;background:#241719;cursor:pointer">Importar<input type="file" id="importFile" accept=".json" hidden></label></div>
+      <div class="cloudBox gmOnly" id="cloudBox">
+        <h3>☁️ SALA NA CONTA ZEUS</h3>
+        <p class="small" id="cloudStatus">Conta opcional: sem configuração do Firebase, a sala continua salva neste aparelho e ao vivo pelo mestre.</p>
+        <div class="row"><button id="btnCloudSave" class="grow" disabled>Salvar sala na conta</button><button id="btnCloudLoad" class="grow" disabled>Carregar da conta</button></div>
+      </div>
       <p class="small" id="presenceTxt">Presença: veja o rodapé — quem está online aparece ali com papel.</p>
       <h3 style="margin-top:16px">🔊 SOM DA MESA</h3>
       <div class="soundBox">
@@ -2650,6 +2676,153 @@ $('#btnCopy').onclick=async()=>{
 window.addEventListener('beforeunload',()=>{
  if(bc&&state){try{bc.postMessage({type:'presence-leave',from:me.name,clientId,name:me.name,role:me.role,invite:inviteMode});}catch(e){}}
 });
+
+/* ===== Conta Zeus / Firebase (OPCIONAL, modo reserva) =====
+   Sem configuração válida abaixo, NADA muda: a mesa abre sem conta,
+   local/abas e PeerJS como hoje, e nenhum SDK é baixado.
+   Leandro: cole aqui o objeto firebaseConfig do seu projeto (guia em
+   firebase-conceito/GUIA-CRIAR-PROJETO-FIREBASE.md). É identificador
+   público do app, não é senha — quem protege são as regras do Firestore. */
+const ZEUS_FIREBASE_CONFIG=null; // ex.: {apiKey:"...",authDomain:"...",projectId:"...",appId:"..."}
+const ZEUS_MIN_AGE=13;
+let fbApp=null,fbAuth=null,fbDb=null,fbUser=null,fbLoading=null;
+function zeusFirebaseConfigured(c){
+ c=c||ZEUS_FIREBASE_CONFIG;
+ return !!(c&&typeof c==='object'&&['apiKey','authDomain','projectId','appId'].every(k=>typeof c[k]==='string'&&c[k].trim().length>=4));
+}
+function zeusAgeOk(birth,today){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(birth||''))return false;
+ const [y,m,d]=birth.split('-').map(Number);
+ const dt=new Date(y,m-1,d);
+ if(dt.getFullYear()!==y||dt.getMonth()!==m-1||dt.getDate()!==d)return false;
+ const now=today?new Date(today):new Date();
+ if(dt>now)return false;
+ let age=now.getFullYear()-y;
+ if(now.getMonth()<m-1||(now.getMonth()===m-1&&now.getDate()<d))age--;
+ return age>=ZEUS_MIN_AGE;
+}
+function zeusEmailOk(e){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e||'').trim());}
+function accountMsg(t){const el=$('#accountStatus');if(el)el.textContent=t;
+ const c=$('#cloudStatus');if(c&&state)c.textContent=t;}
+function refreshAccountUI(){
+ const ok=zeusFirebaseConfigured();
+ ['accountEmail','accountPass','accountBirth','btnAccountLogin','btnAccountRegister','btnAccountReset'].forEach(id=>{const el=document.getElementById(id);if(el)el.disabled=!ok||!!fbUser;});
+ const out=$('#btnAccountLogout');if(out){out.hidden=!fbUser;out.disabled=!ok;}
+ const save=$('#btnCloudSave'),load=$('#btnCloudLoad');
+ if(save)save.disabled=!(ok&&fbUser);
+ if(load)load.disabled=!(ok&&fbUser);
+ if(!ok)accountMsg('Conta Zeus aguardando a configuração do Firebase. A mesa funciona sem conta, como hoje.');
+ else if(fbUser)accountMsg('Conectado como '+fbUser.email+'. Sessão salva neste aparelho.');
+ else if(fbAuth)accountMsg('Entre ou crie sua conta Zeus. A mesa também funciona sem conta.');
+ else accountMsg('Conta Zeus disponível. A mesa também funciona sem conta.');
+}
+function loadScriptOnce(src){return new Promise((res,rej)=>{
+ const el=document.createElement('script');el.src=src;el.onload=res;el.onerror=()=>rej(new Error('sdk'));document.head.appendChild(el);});}
+async function zeusFirebaseInit(){
+ if(!zeusFirebaseConfigured()){refreshAccountUI();return null;}
+ if(fbAuth)return fbAuth;
+ if(fbLoading)return fbLoading;
+ fbLoading=(async()=>{
+  const v='10.14.1',b='https://www.gstatic.com/firebasejs/'+v+'/';
+  await loadScriptOnce(b+'firebase-app-compat.js');
+  await loadScriptOnce(b+'firebase-auth-compat.js');
+  await loadScriptOnce(b+'firebase-firestore-compat.js');
+  fbApp=firebase.apps.length?firebase.app():firebase.initializeApp(ZEUS_FIREBASE_CONFIG);
+  fbAuth=firebase.auth();fbDb=firebase.firestore();
+  try{await fbAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL);}catch(e){}
+  fbAuth.onAuthStateChanged(u=>{fbUser=u||null;refreshAccountUI();});
+  refreshAccountUI();
+  return fbAuth;
+ })().catch(e=>{fbLoading=null;accountMsg('Não consegui conectar na Conta Zeus agora. A mesa continua funcionando sem conta.');return null;});
+ return fbLoading;
+}
+function fbErr(e){
+ const c=(e&&e.code)||'';
+ if(c.includes('email-already-in-use'))return 'Este e-mail já tem conta. Use ENTRAR NA CONTA.';
+ if(c.includes('invalid-credential')||c.includes('wrong-password')||c.includes('user-not-found'))return 'E-mail ou senha não conferem.';
+ if(c.includes('weak-password'))return 'Senha fraca: use pelo menos 6 caracteres.';
+ if(c.includes('invalid-email'))return 'E-mail inválido.';
+ if(c.includes('too-many-requests'))return 'Muitas tentativas. Aguarde um pouco e tente de novo.';
+ if(c.includes('permission-denied'))return 'Sem permissão no banco. Confira as regras do Firestore do guia.';
+ return 'Não deu certo agora ('+(c||'erro')+'). A mesa continua funcionando sem conta.';
+}
+async function accountBusy(fn){try{await fn();}catch(e){zeusAlert(fbErr(e),'Conta Zeus','🔐');}finally{refreshAccountUI();}}
+$('#btnAccountRegister').onclick=()=>accountBusy(async()=>{
+ const email=$('#accountEmail').value.trim().toLowerCase(),pass=$('#accountPass').value,birth=$('#accountBirth').value;
+ if(!zeusEmailOk(email))throw{code:'auth/invalid-email'};
+ if(!zeusAgeOk(birth)){zeusAlert('Confira a data de nascimento: ela é obrigatória no cadastro e a idade mínima é '+ZEUS_MIN_AGE+' anos.','Conta Zeus','🎂');return;}
+ if(!(await zeusFirebaseInit()))return;
+ const cred=await fbAuth.createUserWithEmailAndPassword(email,pass);
+ // Perfil privado: só a própria conta lê (regras). Nunca exibido na mesa.
+ await fbDb.collection('users').doc(cred.user.uid).set({
+   email,birthDate:birth,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+ $('#accountPass').value='';
+ zeusAlert('Conta Zeus criada e sessão salva neste aparelho. Agora crie ou entre numa sala normalmente.','Conta Zeus','✅');
+});
+$('#btnAccountLogin').onclick=()=>accountBusy(async()=>{
+ const email=$('#accountEmail').value.trim().toLowerCase(),pass=$('#accountPass').value;
+ if(!zeusEmailOk(email))throw{code:'auth/invalid-email'};
+ if(!(await zeusFirebaseInit()))return;
+ await fbAuth.signInWithEmailAndPassword(email,pass);
+ $('#accountPass').value='';
+});
+$('#btnAccountReset').onclick=()=>accountBusy(async()=>{
+ const email=$('#accountEmail').value.trim().toLowerCase();
+ if(!zeusEmailOk(email)){zeusAlert('Digite seu e-mail acima para receber o link de redefinição.','Conta Zeus','✉️');return;}
+ if(!(await zeusFirebaseInit()))return;
+ await fbAuth.sendPasswordResetEmail(email);
+ zeusAlert('Se este e-mail tiver conta, o link de redefinição foi enviado para ele.','Conta Zeus','✉️');
+});
+$('#btnAccountLogout').onclick=()=>accountBusy(async()=>{if(fbAuth)await fbAuth.signOut();});
+/* Sala na conta (passo 1 da migração): salvar/carregar manual pelo mestre.
+   Ao vivo continua PeerJS; documento público e privado do mestre separados. */
+async function cloudSaveRoom(){
+ if(me.role!=='gm'){zeusAlert('Só o mestre salva a sala na conta.','Sala na conta','🔒');return;}
+ if(!(await zeusFirebaseInit())||!fbUser){zeusAlert('Entre na Conta Zeus primeiro.','Sala na conta','🔐');return;}
+ const pub=JSON.stringify(publicState());
+ const priv=JSON.stringify({gmNotes:state.gmNotes||{},backgrounds:state.backgrounds||[],
+   hiddenTokens:(state.tokens||[]).filter(t=>t.hidden),hiddenAssets:(state.sceneAssets||[]).filter(a=>a.hidden)});
+ if(pub.length>900000||priv.length>900000){
+   zeusAlert('A sala ficou grande demais para o documento gratuito (fundo/retrato pesado). Exporte o estado como reserva ou troque o fundo por um mais leve.','Sala na conta','⚠️');return;}
+ const ref=fbDb.collection('rooms').doc(state.room);
+ await ref.set({ownerUid:fbUser.uid,room:state.room,publicJson:pub,
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+ await ref.collection('private').doc('gm').set({ownerUid:fbUser.uid,privateJson:priv,
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+ accountMsg('Sala '+state.room+' salva na sua conta Zeus.');
+ zeusAlert('Sala salva na conta. Você pode fechar e carregar depois com o mesmo código.','Sala na conta','☁️');
+}
+async function cloudLoadRoom(){
+ if(me.role!=='gm'){zeusAlert('Só o mestre carrega a sala da conta.','Sala na conta','🔒');return;}
+ if(!(await zeusFirebaseInit())||!fbUser){zeusAlert('Entre na Conta Zeus primeiro.','Sala na conta','🔐');return;}
+ const ref=fbDb.collection('rooms').doc(state.room);
+ const snap=await ref.get();
+ if(!snap.exists){zeusAlert('Não há sala '+state.room+' salva nesta conta.','Sala na conta','☁️');return;}
+ const data=snap.data()||{};
+ if(data.ownerUid!==fbUser.uid){zeusAlert('Esta sala pertence a outra conta.','Sala na conta','🔒');return;}
+ const ok=await zeusConfirm('Carregar a sala salva na conta por cima da cena atual?','Sala na conta','Carregar','Cancelar');
+ if(!ok)return;
+ const s=JSON.parse(data.publicJson||'{}');
+ const oldRev=state._rev||0;
+ state=sanitizeState(s,state.room);state._rev=Math.max(oldRev,state._rev||0);
+ try{const ps=await ref.collection('private').doc('gm').get();
+   if(ps.exists){const p=JSON.parse((ps.data()||{}).privateJson||'{}');
+     if(p.gmNotes)state.gmNotes=p.gmNotes;
+     if(Array.isArray(p.backgrounds))state.backgrounds=p.backgrounds;
+     (p.hiddenTokens||[]).forEach(t=>{if(!state.tokens.some(q=>q.id===t.id))state.tokens.push(t);});
+     (p.hiddenAssets||[]).forEach(a=>{if(!state.sceneAssets.some(q=>q.id===a.id))state.sceneAssets.push(a);});
+   }}catch(e){}
+ ensureGmNotes();ensureBackgrounds();ensureCombat();ensureSceneAssets();
+ selectedId=null;selectedAssetId=null;syncControls();renderAll();save();
+ log('sys','Sala carregada da Conta Zeus por '+me.name+'.');
+ accountMsg('Sala '+state.room+' carregada da sua conta Zeus.');
+}
+$('#btnCloudSave').onclick=()=>accountBusy(cloudSaveRoom);
+$('#btnCloudLoad').onclick=()=>accountBusy(cloudLoadRoom);
+window.__zeusFirebase={configured:()=>zeusFirebaseConfigured(),ageOk:zeusAgeOk,emailOk:zeusEmailOk,minAge:ZEUS_MIN_AGE};
+refreshAccountUI();
+if(zeusFirebaseConfigured())zeusFirebaseInit();
+
 /* portaria */
 function setGateRole(role){
  if(inviteMode)role='player';
