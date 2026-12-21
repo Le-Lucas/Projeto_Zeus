@@ -195,7 +195,7 @@ input[type=range]{accent-color:var(--red)}
 .inviteBadge b{color:#fff;letter-spacing:.08em}.inviteBadge .room{color:var(--gold);font-size:18px;letter-spacing:.14em}
 .inviteBadge p{margin:6px 0 0;font-size:13px}
 .gateCard input[readonly]{color:var(--gold);border-color:var(--red2);background:#160d0f}
-.accountBox{border:1px solid var(--line);border-radius:10px;padding:12px;margin:12px 0;background:linear-gradient(135deg,rgba(143,22,34,.22),rgba(23,17,17,.96))}
+.accountBox{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:14px 0 0;background:rgba(23,17,17,.72)}.accountBox summary{cursor:pointer;color:var(--mut);font-size:13px;letter-spacing:.08em;list-style:none}.accountBox summary::-webkit-details-marker{display:none}.accountBox summary:after{content:"  ▾";color:var(--red)}.accountBox[open] summary{margin-bottom:10px;color:var(--txt)}
 .accountBox h3{color:var(--red);font-size:14px;letter-spacing:.1em}
 .accountBox input{margin:4px 0 8px}
 .accountBox .row{margin:6px 0}.accountBox .row button{flex:1;padding:11px 6px}
@@ -232,26 +232,10 @@ input[type=range]{accent-color:var(--red)}
  <div class="gateCard">
   <h1>PROJETO ZEUS</h1>
   <h2 style="font-size:16px;color:var(--txt)">MESA VIRTUAL — CIDADE CINZA</h2>
-  <p id="gateIntro">Entre sem cadastro. O mestre cria a sala online e manda o link de convite; os jogadores entram de outro aparelho com o nome do personagem. A tela do mestre precisa ficar aberta durante a partida.</p>
+  <p id="gateIntro">Crie uma sala ou entre com um código.</p>
   <div class="inviteBadge" id="inviteBadge" hidden>
     <b>🎭 CONVITE DE JOGADOR</b><br>
     <span class="small">Sala</span> <span class="room" id="inviteRoomCode">—</span>
-    <p>Este link entra <b>somente como jogador</b>. Não há opção de mestre neste caminho.</p>
-  </div>
-  <div class="accountBox" id="accountBox">
-    <h3>🔐 CONTA ZEUS <span class="small">(opcional)</span></h3>
-    <p class="small" id="accountStatus">Verificando conta… A mesa funciona sem conta.</p>
-    <div id="accountFields">
-      <label class="small">E-mail (seu ID único)</label>
-      <input id="accountEmail" type="email" placeholder="voce@email.com" autocomplete="email">
-      <label class="small">Senha</label>
-      <input id="accountPass" type="password" placeholder="Mínimo 6 caracteres" autocomplete="current-password">
-      <label class="small" id="accountBirthLabel">Data de nascimento (só no cadastro, fica privada)</label>
-      <input id="accountBirth" type="date" autocomplete="bday">
-      <div class="row"><button id="btnAccountLogin" class="primary">ENTRAR NA CONTA</button><button id="btnAccountRegister">CRIAR CONTA</button></div>
-      <div class="row"><button id="btnAccountReset">Esqueci minha senha</button><button id="btnAccountLogout" hidden>SAIR DA CONTA</button></div>
-    </div>
-    <p class="small">Sem CPF. A data de nascimento nunca aparece na mesa. Idade mínima: 13 anos.</p>
   </div>
   <label class="small">Seu nome / personagem</label>
   <input id="gateName" placeholder="Ex.: Glorya" autocomplete="off">
@@ -260,12 +244,25 @@ input[type=range]{accent-color:var(--red)}
     <button id="roleGM" class="on">👑 Mestre</button>
     <button id="rolePlayer">🎭 Jogador</button>
   </div>
-  <label class="small" id="onlineRow" style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="onlineOn" checked style="width:auto;margin:0"> Sala online — sincronizar entre aparelhos (sem custo/cadastro)</label>
+  <label class="small" id="onlineRow" style="display:flex;gap:8px;align-items:center;margin:10px 0"><input type="checkbox" id="onlineOn" checked style="width:auto;margin:0"> Sala online</label>
   <button class="primary big" id="btnCreate">CRIAR SALA NOVA</button>
   <div class="row" id="gateDivider"><span class="small grow" style="text-align:center">— ou entrar numa sala —</span></div>
   <input id="gateCode" placeholder="Código da sala (ex.: ZEUS42AB)" autocomplete="off" style="text-transform:uppercase">
   <button class="big" id="btnJoin">ENTRAR NA SALA</button>
-  <p class="small" id="gateHelp">Online ligado: o mestre hospeda a sala direto do navegador (PeerJS/WebRTC), sem conta. Desligado ou sem internet, continua local/abas e salvo neste navegador.</p>
+  <details class="accountBox" id="accountBox">
+    <summary>🔐 Conta Zeus</summary>
+    <p class="small" id="accountStatus" hidden></p>
+    <div id="accountFields">
+      <label class="small">E-mail</label>
+      <input id="accountEmail" type="email" placeholder="voce@email.com" autocomplete="email">
+      <label class="small">Senha</label>
+      <input id="accountPass" type="password" placeholder="Mínimo 6 caracteres" autocomplete="current-password">
+      <label class="small" id="accountBirthLabel">Data de nascimento</label>
+      <input id="accountBirth" type="date" autocomplete="bday">
+      <div class="row"><button id="btnAccountLogin" class="primary">ENTRAR NA CONTA</button><button id="btnAccountRegister">CRIAR CONTA</button></div>
+      <div class="row"><button id="btnAccountReset">Esqueci minha senha</button><button id="btnAccountLogout" hidden>SAIR DA CONTA</button></div>
+    </div>
+  </details>
  </div>
 </div>
 
@@ -376,7 +373,7 @@ input[type=range]{accent-color:var(--red)}
       <div class="row"><button id="btnExport" class="grow">Exportar estado</button><label class="grow gmOnly" style="text-align:center;border:1px solid var(--line);border-radius:6px;padding:8px;background:#241719;cursor:pointer">Importar<input type="file" id="importFile" accept=".json" hidden></label></div>
       <div class="cloudBox gmOnly" id="cloudBox">
         <h3>☁️ SALA NA CONTA ZEUS</h3>
-        <p class="small" id="cloudStatus">Conta Zeus ativa (projeto zeus-mesa-virtual). Entre na conta na tela inicial para salvar/carregar a sala; sem conta, ela continua neste aparelho e ao vivo pelo mestre.</p>
+        <p class="small" id="cloudStatus">Entre na Conta Zeus para salvar ou carregar a sala.</p>
         <div class="row"><button id="btnCloudSave" class="grow" disabled>Salvar sala na conta</button><button id="btnCloudLoad" class="grow" disabled>Carregar da conta</button></div>
       </div>
       <p class="small" id="presenceTxt">Presença: veja o rodapé — quem está online aparece ali com papel.</p>
@@ -2708,7 +2705,7 @@ function zeusAgeOk(birth,today){
  return age>=ZEUS_MIN_AGE;
 }
 function zeusEmailOk(e){return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e||'').trim());}
-function accountMsg(t){const el=$('#accountStatus');if(el)el.textContent=t;
+function accountMsg(t){const el=$('#accountStatus');if(el){el.textContent=t;el.hidden=!t;}
  const c=$('#cloudStatus');if(c&&state)c.textContent=t;}
 function refreshAccountUI(){
  const ok=zeusFirebaseConfigured();
@@ -2717,10 +2714,9 @@ function refreshAccountUI(){
  const save=$('#btnCloudSave'),load=$('#btnCloudLoad');
  if(save)save.disabled=!(ok&&fbUser);
  if(load)load.disabled=!(ok&&fbUser);
- if(!ok)accountMsg('Conta Zeus aguardando a configuração do Firebase. A mesa funciona sem conta, como hoje.');
- else if(fbUser)accountMsg('Conectado como '+fbUser.email+'. Sessão salva neste aparelho.');
- else if(fbAuth)accountMsg('Entre ou crie sua conta Zeus. A mesa também funciona sem conta.');
- else accountMsg('Conta Zeus disponível. A mesa também funciona sem conta.');
+ if(!ok)accountMsg('Conta indisponível no momento.');
+ else if(fbUser)accountMsg('Conectado como '+fbUser.email+'.');
+ else accountMsg('');
 }
 function loadScriptOnce(src){return new Promise((res,rej)=>{
  const el=document.createElement('script');el.src=src;el.onload=res;el.onerror=()=>rej(new Error('sdk'));document.head.appendChild(el);});}
@@ -2739,7 +2735,7 @@ async function zeusFirebaseInit(){
   fbAuth.onAuthStateChanged(u=>{fbUser=u||null;refreshAccountUI();});
   refreshAccountUI();
   return fbAuth;
- })().catch(e=>{fbLoading=null;accountMsg('Não consegui conectar na Conta Zeus agora. A mesa continua funcionando sem conta.');return null;});
+ })().catch(e=>{fbLoading=null;accountMsg('Não consegui conectar na Conta Zeus agora.');return null;});
  return fbLoading;
 }
 function fbErr(e){
@@ -2856,7 +2852,6 @@ function setGateRole(role){
 $('#roleGM').onclick=()=>{if(inviteMode)return;setGateRole('gm');};
 $('#rolePlayer').onclick=()=>setGateRole('player');
 const GATE_INTRO_DEFAULT=$('#gateIntro').textContent;
-const GATE_HELP_DEFAULT=$('#gateHelp').textContent;
 function parseInviteHash(){
  // #convite/CODIGO é o formato novo; #sala/CODIGO (links já mandados)
  // continua valendo, mas também entra somente como jogador.
@@ -2879,13 +2874,11 @@ function applyGateMode(){
    code.setAttribute('aria-label','Código da sala do convite');
    if($('#onlineOn'))$('#onlineOn').checked=true;
    join.textContent='ENTRAR COMO JOGADOR';join.classList.add('primary');
-   $('#gateIntro').textContent='Você recebeu um convite para a Mesa Virtual Zeus. Digite o nome do seu personagem para entrar na sala do mestre.';
-   $('#gateHelp').textContent='Convite blindado: este link não oferece entrada como mestre. O mestre hospeda a sala e precisa manter a tela aberta durante a partida.';
+   $('#gateIntro').textContent='Digite o nome do seu personagem.';
  }else{
    code.readOnly=false;code.removeAttribute('aria-label');
    join.textContent='ENTRAR NA SALA';join.classList.remove('primary');
    $('#gateIntro').textContent=GATE_INTRO_DEFAULT;
-   $('#gateHelp').textContent=GATE_HELP_DEFAULT;
    setGateRole(me.role==='player'?'player':'gm');
  }
 }
