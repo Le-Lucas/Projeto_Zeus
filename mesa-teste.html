@@ -167,50 +167,17 @@ body[data-system="tpk"] .sceneAsset .assetArt{border-color:rgba(217,164,65,.38);
 .rollFloat.fail{border-color:var(--mut);color:var(--txt);box-shadow:0 8px 24px #000}
 .rollFloat.botch{border-color:var(--red);color:#ff8b94;background:rgba(35,10,13,.97);box-shadow:0 8px 24px #000,0 0 18px rgba(255,70,84,.7)}
 @keyframes rollFloat{0%{opacity:0;transform:translate(-50%,10px) scale(.75)}12%{opacity:1;transform:translate(-50%,-8px) scale(1.12)}24%{transform:translate(-50%,-18px) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-58px) scale(1)}}
-/* ===== Dado virtual rolando na tela (22/12/2026) =====
-   Overlay sobre o tabuleiro, sem capturar toque: o dado cai, gira em 3D
-   e pousa no valor real da rolagem. Tema por sistema via body[data-system]. */
-#diceStage{position:absolute;inset:0;z-index:26;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:76px 12px 96px;pointer-events:none}
+/* ===== Dado 3D rolando no tabuleiro (22/12/2026) =====
+   Canvas sobre o mapa, sem capturar toque. A física e a projeção 3D
+   ficam no JS (animateDiceRoll); aqui só o palco e a legenda. */
+#diceStage{position:absolute;inset:0;z-index:26;pointer-events:none;overflow:hidden}
 #diceStage[hidden]{display:none!important}
-.diceTray{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:16px 18px;max-width:min(940px,96%);perspective:950px}
-.rollDieWrap{display:grid;justify-items:center;gap:5px;animation:diceDrop .98s cubic-bezier(.22,.68,.32,1) both}
-.rollDie{--dieSize:76px;width:var(--dieSize);height:var(--dieSize);display:grid;place-items:center;position:relative;
- font:800 calc(var(--dieSize)*.4)/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#fff;
- background:conic-gradient(from 215deg,rgba(255,255,255,.22),transparent 24%,rgba(0,0,0,.34) 42%,transparent 58%,rgba(255,255,255,.13) 74%,transparent),
-  linear-gradient(145deg,#47222c,#1a1014 62%,#120b0e);
- filter:drop-shadow(0 14px 16px rgba(0,0,0,.72)) drop-shadow(0 0 12px rgba(224,82,94,.35));
- transform-style:preserve-3d;animation:diceTumble .98s cubic-bezier(.22,.68,.32,1) both}
-.rollDie span{text-shadow:0 2px 3px #000,0 0 10px rgba(0,0,0,.65);transform:translateY(-2%)}
-body[data-system="tpk"] .rollDie{color:#2a1c10;background:conic-gradient(from 215deg,rgba(255,255,255,.28),transparent 24%,rgba(60,35,10,.30) 42%,transparent 58%,rgba(255,255,255,.16) 74%,transparent),linear-gradient(145deg,#e8d5ae,#c9ab72 58%,#a37f45);filter:drop-shadow(0 14px 16px rgba(0,0,0,.78)) drop-shadow(0 0 12px rgba(224,170,78,.45))}
-body[data-system="tpk"] .rollDie span{text-shadow:0 1px 0 rgba(255,246,220,.7)}
-body[data-system="custom"] .rollDie{background:conic-gradient(from 215deg,rgba(255,255,255,.22),transparent 24%,rgba(0,0,0,.34) 42%,transparent 58%,rgba(255,255,255,.13) 74%,transparent),linear-gradient(145deg,#2c2a4a,#14131f 62%,#0d0c14);filter:drop-shadow(0 14px 16px rgba(0,0,0,.72)) drop-shadow(0 0 12px rgba(95,199,204,.35))}
-.dieShape-d4{clip-path:polygon(50% 2%,98% 94%,2% 94%)}
-.dieShape-d4 span{transform:translateY(58%)}
-.dieShape-d6{border-radius:16%;border:2px solid rgba(255,255,255,.38)}
-.dieShape-d8{clip-path:polygon(50% 0,96% 50%,50% 100%,4% 50%)}
-.dieShape-d10{clip-path:polygon(50% 0,92% 34%,50% 100%,8% 34%)}
-.dieShape-d12{clip-path:polygon(50% 0,97% 36%,79% 96%,21% 96%,3% 36%)}
-.dieShape-d20{clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%)}
-.dieShape-round{border-radius:50%;border:2px solid rgba(255,255,255,.38)}
-.rollDie.landed{animation:diceLand .3s ease-out both}
-.rollDie.good{filter:drop-shadow(0 14px 16px rgba(0,0,0,.72)) drop-shadow(0 0 18px rgba(61,220,132,.8))}
-.rollDie.bad{filter:drop-shadow(0 14px 16px rgba(0,0,0,.72)) drop-shadow(0 0 10px rgba(255,70,84,.45))}
-.rollDie.crit{filter:drop-shadow(0 14px 16px rgba(0,0,0,.72)) drop-shadow(0 0 24px rgba(255,200,87,.95))}
-.rollDie.botch{filter:drop-shadow(0 14px 16px rgba(0,0,0,.8)) drop-shadow(0 0 24px rgba(255,40,60,.95))}
-.rollDieShadow{width:72%;height:12px;border-radius:50%;background:radial-gradient(ellipse at center,rgba(0,0,0,.72),transparent 68%);animation:diceShadow .98s cubic-bezier(.22,.68,.32,1) both}
-.rollDieKind{font-size:11px;font-weight:700;letter-spacing:.05em;color:var(--txt);background:rgba(10,7,7,.82);border:1px solid rgba(255,255,255,.22);border-radius:999px;padding:1px 8px}
-.diceMore{align-self:center;font-weight:800;font-size:20px;color:var(--txt);background:rgba(10,7,7,.85);border:1px solid rgba(255,255,255,.25);border-radius:999px;padding:8px 14px}
-#diceCaption{max-width:min(760px,94%);text-align:center;font-size:clamp(17px,3.4vw,24px);font-weight:800;color:#fff;background:rgba(8,6,6,.86);border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:9px 20px;box-shadow:0 12px 32px rgba(0,0,0,.65);opacity:0;transform:translateY(8px);transition:opacity .22s,transform .22s}
-#diceCaption.show{opacity:1;transform:none}
+#diceCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#diceCaption{position:absolute;left:50%;bottom:104px;transform:translate(-50%,8px);max-width:min(760px,94%);text-align:center;font-size:clamp(17px,3.4vw,24px);font-weight:800;color:#fff;background:rgba(8,6,6,.86);border:1px solid rgba(255,255,255,.24);border-radius:999px;padding:9px 20px;box-shadow:0 12px 32px rgba(0,0,0,.65);opacity:0;transition:opacity .22s,transform .22s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#diceCaption.show{opacity:1;transform:translate(-50%,0)}
 #diceCaption.good{border-color:rgba(61,220,132,.75)}#diceCaption.bad{border-color:rgba(255,70,84,.65)}
 #diceCaption.crit{border-color:var(--gold);color:#ffe2a1}#diceCaption.botch{border-color:var(--red);color:#ffb3ba}
-@keyframes diceDrop{0%{transform:translate(-26px,-34vh)}38%{transform:translate(10px,8px)}55%{transform:translate(4px,-30px)}72%{transform:translate(0,4px)}86%{transform:translate(0,-9px)}100%{transform:none}}
-@keyframes diceTumble{0%{transform:rotateX(0) rotateY(0) rotateZ(-26deg) scale(.72)}38%{transform:rotateX(330deg) rotateY(255deg) rotateZ(14deg) scale(1.04)}55%{transform:rotateX(520deg) rotateY(470deg) rotateZ(-8deg)}72%{transform:rotateX(650deg) rotateY(620deg) rotateZ(4deg)}100%{transform:rotateX(720deg) rotateY(720deg) rotateZ(0) scale(1)}}
-@keyframes diceShadow{0%{transform:scale(.35);opacity:.25}38%{transform:scale(1);opacity:1}55%{transform:scale(.62);opacity:.55}72%{transform:scale(1);opacity:1}100%{transform:scale(.92);opacity:.9}}
-@keyframes diceLand{0%{transform:scale(1.16)}55%{transform:scale(.94)}100%{transform:scale(1)}}
-@media(max-width:820px){#diceStage{padding:70px 8px 92px}.diceTray{gap:12px 12px}}
-@media(prefers-reduced-motion:reduce){.rollDie,.rollDieWrap,.rollDieShadow{animation-duration:.25s}}
-
+@media(max-width:820px){#diceCaption{bottom:96px}}
 .dots{letter-spacing:2px;color:var(--red);font-size:15px;white-space:nowrap}
 .initItem{display:flex;gap:8px;align-items:center;padding:8px;border:1px solid var(--line);border-radius:8px;margin:6px 0;background:var(--panel2)}
 .initItem.cur{border-color:var(--gold);box-shadow:0 0 12px rgba(255,200,87,.45);background:#2a2113}
@@ -1513,75 +1480,298 @@ function requestAltRoll(base){
    return;}
  executeAltRoll(me.name,req);}
 
-/* ---------- dado virtual rolando na tela ----------
+/* ---------- dado 3D rolando no tabuleiro ----------
    Só apresentação: o valor já foi rolado e calculado por quem chamou.
-   O dado gira sobre o tabuleiro e pousa no valor real; painel, flutuante
-   do token e som de sucesso/falha revelam ao pousar (onLand). Rolagem
-   pública chega a todos pelo roll-result; secreta nunca sai do mestre. */
-let diceAnimSeq=0,diceCycleTimer=null,diceLandTimer=null,diceHideTimer=null;
-function diceShapeClass(faces){return [4,6,8,10,12,20].includes(faces)?'dieShape-d'+faces:faces===100?'dieShape-d10':'dieShape-round';}
+   Poliedro real (d4/d6/d8/d10/d12/d20) projetado em canvas, lançado
+   de uma borda do mapa com gravidade, quiques nas bordas, colisão
+   entre dados, atrito de rolamento e pouso na face do valor real.
+   A semente (seed) vem de quem rolou e viaja na mensagem pública,
+   então todas as telas veem a mesma trajetória; a secreta nunca sai
+   do mestre. Painel, flutuante e som revelam ao pousar (onLand). */
+let diceAnimSeq=0,diceRaf=null,diceHideTimer=null;
+function diceRng(seed){let a=(seed>>>0)||1;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function diceSeedFrom(o,dice,faces){if(Number.isFinite(+o.seed))return Math.round(+o.seed)>>>0;
+ let h=2166136261;const str=dice.join(',')+'|'+faces.join(',')+'|'+(o.caption||'');
+ for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+/* vetores e quatérnios mínimos */
+const DV={add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],
+ scale:(a,k)=>[a[0]*k,a[1]*k,a[2]*k],dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+ cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+ len:a=>Math.hypot(a[0],a[1],a[2]),norm:a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l];}};
+function dqAxis(axis,ang){const s=Math.sin(ang/2),n=DV.norm(axis);return[n[0]*s,n[1]*s,n[2]*s,Math.cos(ang/2)];}
+function dqMul(a,b){return[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],
+ a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],
+ a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]];}
+function dqNorm(q){const l=Math.hypot(q[0],q[1],q[2],q[3])||1;return[q[0]/l,q[1]/l,q[2]/l,q[3]/l];}
+function dqRot(q,v){const u=[q[0],q[1],q[2]],w=q[3];
+ return DV.add(DV.add(DV.scale(v,2*w*w-1),DV.scale(u,2*DV.dot(u,v))),DV.scale(DV.cross(u,v),2*w));}
+function dqSlerp(a,b,t){let d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2]+a[3]*b[3];
+ if(d<0){b=[-b[0],-b[1],-b[2],-b[3]];d=-d;}
+ if(d>0.9995)return dqNorm(a.map((v,i)=>v+(b[i]-v)*t));
+ const th=Math.acos(clamp(d,-1,1)),s=Math.sin(th);
+ return a.map((v,i)=>(v*Math.sin((1-t)*th)+b[i]*Math.sin(t*th))/s);}
+function dqFromBasis(src,tgt){ /* R leva src[i] em tgt[i] (bases ortonormais, colunas) */
+ const m=[0,1,2].map(r=>[0,1,2].map(c=>tgt[0][r]*src[0][c]+tgt[1][r]*src[1][c]+tgt[2][r]*src[2][c]));
+ const tr=m[0][0]+m[1][1]+m[2][2];let q;
+ if(tr>0){const s=Math.sqrt(tr+1)*2;q=[(m[2][1]-m[1][2])/s,(m[0][2]-m[2][0])/s,(m[1][0]-m[0][1])/s,s/4];}
+ else if(m[0][0]>m[1][1]&&m[0][0]>m[2][2]){const s=Math.sqrt(1+m[0][0]-m[1][1]-m[2][2])*2;
+  q=[s/4,(m[0][1]+m[1][0])/s,(m[0][2]+m[2][0])/s,(m[2][1]-m[1][2])/s];}
+ else if(m[1][1]>m[2][2]){const s=Math.sqrt(1+m[1][1]-m[0][0]-m[2][2])*2;
+  q=[(m[0][1]+m[1][0])/s,s/4,(m[1][2]+m[2][1])/s,(m[0][2]-m[2][0])/s];}
+ else{const s=Math.sqrt(1+m[2][2]-m[0][0]-m[1][1])*2;
+  q=[(m[0][2]+m[2][0])/s,(m[1][2]+m[2][1])/s,s/4,(m[1][0]-m[0][1])/s];}
+ return dqNorm(q);}
+/* geometria dos poliedros: vértices + faces com valor em cada face */
+const diceGeoCache={};
+function diceGeometry(faces){
+ const kind=[4,6,8,10,12,20].includes(faces)?faces:faces===100?10:20;
+ if(diceGeoCache[kind])return diceGeoCache[kind];
+ const phi=(1+Math.sqrt(5))/2;let verts=[],faceIdx=[];
+ const sortAround=(idx,normal)=>{const c=idx.reduce((a,i)=>DV.add(a,verts[i]),[0,0,0]);
+  const cen=DV.scale(c,1/idx.length);
+  let u=DV.sub(verts[idx[0]],cen);u=DV.norm(DV.sub(u,DV.scale(normal,DV.dot(u,normal))));
+  const v=DV.cross(normal,u);
+  return idx.slice().sort((a,b)=>{
+   const pa=DV.sub(verts[a],cen),pb=DV.sub(verts[b],cen);
+   return Math.atan2(DV.dot(pa,v),DV.dot(pa,u))-Math.atan2(DV.dot(pb,v),DV.dot(pb,u));});};
+ if(kind===4){verts=[[1,1,1],[1,-1,-1],[-1,1,-1],[-1,-1,1]];
+  faceIdx=[[0,1,2],[0,3,1],[0,2,3],[1,3,2]];}
+ else if(kind===6){for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1])verts.push([x,y,z]);
+  for(let ax=0;ax<3;ax++)for(const sg of[-1,1]){
+   const idx=verts.map((v,i)=>v[ax]===sg?i:-1).filter(i=>i>=0);
+   const n=[0,0,0];n[ax]=sg;faceIdx.push(sortAround(idx,n));}}
+ else if(kind===8){verts=[[1,0,0],[-1,0,0],[0,1,0],[0,-1,0],[0,0,1],[0,0,-1]];
+  for(const a of[0,1])for(const b of[2,3])for(const c of[4,5])faceIdx.push([a,b,c]);}
+ else if(kind===10){verts=[[0,0,1.25],[0,0,-1.25]];
+  for(let i=0;i<10;i++){const a=i*Math.PI/5;
+   verts.push([Math.cos(a)*0.92,Math.sin(a)*0.92,i%2? -0.22:0.22]);}
+  for(let i=0;i<10;i++){const apex=i%2?1:0;
+   faceIdx.push([apex,2+i,2+(i+1)%10,2+(i+2)%10]);}}
+ else if(kind===12){for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1])verts.push([x,y,z]);
+  for(const a of[-1,1])for(const b of[-1,1]){
+   verts.push([0,a*phi,b/phi]);verts.push([a/phi,0,b*phi]);verts.push([a*phi,b/phi,0]);}
+  const dirs=[];for(const a of[-1,1])for(const b of[-1,1]){
+   dirs.push([0,a,b*phi]);dirs.push([a,b*phi,0]);dirs.push([a*phi,0,b]);}
+  faceIdx=dirs.map(d=>{const n=DV.norm(d);
+   const idx=verts.map((v,i)=>[DV.dot(DV.norm(v),n),i]).sort((p,q)=>q[0]-p[0])
+    .slice(0,5).map(p=>p[1]);
+   return sortAround(idx,n);});}
+ else{for(const a of[-1,1])for(const b of[-1,1]){
+   verts.push([0,a,b*phi]);verts.push([a,b*phi,0]);verts.push([a*phi,0,b]);}
+  verts=verts.map(v=>DV.norm(v));
+  for(let i=0;i<12;i++)for(let j=i+1;j<12;j++)for(let k=j+1;k<12;k++){
+   const d=(a,b)=>DV.len(DV.sub(verts[a],verts[b]));
+   if(d(i,j)<1.12&&d(j,k)<1.12&&d(i,k)<1.12)faceIdx.push([i,j,k]);}}
+ verts=verts.map(v=>DV.norm(v));
+ const facesArr=faceIdx.map(idx=>{
+  let cen=idx.reduce((a,i)=>DV.add(a,verts[i]),[0,0,0]);cen=DV.scale(cen,1/idx.length);
+  let n=[0,0,0];
+  idx.forEach((vi,i)=>{const a=verts[vi],b=verts[idx[(i+1)%idx.length]];
+   n=DV.add(n,[(a[1]-b[1])*(a[2]+b[2]),(a[2]-b[2])*(a[0]+b[0]),(a[0]-b[0])*(a[1]+b[1])]);});
+  if(DV.dot(n,cen)<0){idx=idx.slice().reverse();n=DV.scale(n,-1);}
+  return{idx,cen,normal:DV.norm(n),value:0};});
+ /* valores: faces opostas somam faces+1, como dado de verdade */
+ const used=new Set();let next=1;
+ facesArr.forEach((f,i)=>{if(used.has(i))return;
+  let opp=-1,best=-2;
+  facesArr.forEach((g,j)=>{if(j!==i&&!used.has(j)){
+   const d=DV.dot(f.normal,g.normal);if(d<best||best===-2&&d<-0.5){best=d;opp=j;}}});
+  f.value=next;used.add(i);
+  if(opp>=0&&best<-0.5){facesArr[opp].value=kind+1-next;used.add(opp);}
+  next++;});
+ const geo={kind,verts,faces:facesArr};
+ diceGeoCache[kind]=geo;return geo;}
+function diceTargetQuat(geo,value){
+ const face=geo.faces.find(f=>f.value===value)||geo.faces[0];
+ const V=DV.norm([0,0.32,0.947]);            /* câmera do lado do jogador, olhando o mapa */
+ const U=DV.norm([0,-0.947,0.32]);           /* "cima" da tela nesse plano */
+ let t=DV.sub(geo.verts[face.idx[0]],face.cen);
+ t=DV.norm(DV.sub(t,DV.scale(face.normal,DV.dot(t,face.normal))));
+ const src=[t,DV.cross(face.normal,t),face.normal];
+ const tgt=[U,DV.cross(V,U),V];
+ return dqFromBasis(src,tgt);}
+function diceShade(pal,lum){const hex=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+ const lo=hex(pal.lo),mid=hex(pal.mid),hi=hex(pal.hi);
+ const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
+ const c=lum<0.62?mix(lo,mid,clamp(lum/0.62,0,1)):mix(mid,hi,clamp((lum-0.62)/0.5,0,1));
+ return 'rgb('+c.join(',')+')';}
 function animateDiceRoll(o){
  const dice=Array.isArray(o&&o.dice)?o.dice.filter(v=>Number.isFinite(+v)).map(v=>Math.round(+v)):[];
  const stage=$('#diceStage');
  if(!stage||!dice.length){if(o&&o.onLand)o.onLand();return;}
  const faces=dice.map((v,i)=>clamp(Math.round(+(o.faces&&o.faces[i]))||20,2,1000));
  const seq=++diceAnimSeq;
- clearInterval(diceCycleTimer);clearTimeout(diceLandTimer);clearTimeout(diceHideTimer);
- const shown=dice.slice(0,20);
- const size=shown.length<=2?94:shown.length<=4?82:shown.length<=8?68:shown.length<=12?57:47;
+ if(diceRaf)cancelAnimationFrame(diceRaf);clearTimeout(diceHideTimer);
+ const shown=dice.slice(0,20),shownFaces=faces.slice(0,20);
+ const rng=diceRng(diceSeedFrom(o,dice,faces));
+ const reduced=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
  stage.hidden=false;stage.innerHTML='';
- const tray=document.createElement('div');tray.className='diceTray';
- const spans=[];
- shown.forEach((v,i)=>{
-  const wrap=document.createElement('div');wrap.className='rollDieWrap';
-  wrap.style.animationDelay=(i*45)+'ms';
-  const die=document.createElement('div');
-  die.className='rollDie '+diceShapeClass(faces[i]);
-  die.style.setProperty('--dieSize',size+'px');
-  die.style.animationDelay=(i*45)+'ms';
-  die.title='d'+faces[i];
-  const span=document.createElement('span');
-  span.textContent=1+Math.floor(Math.random()*faces[i]);
-  die.appendChild(span);spans.push(span);
-  const shadow=document.createElement('div');shadow.className='rollDieShadow';
-  shadow.style.animationDelay=(i*45)+'ms';
-  const kind=document.createElement('div');kind.className='rollDieKind';kind.textContent='d'+faces[i];
-  wrap.append(die,shadow,kind);tray.appendChild(wrap);
- });
- if(dice.length>shown.length){
-  const more=document.createElement('div');more.className='diceMore';
-  more.textContent='+'+(dice.length-shown.length);tray.appendChild(more);
- }
+ const canvas=document.createElement('canvas');canvas.id='diceCanvas';
  const caption=document.createElement('div');caption.id='diceCaption';
  caption.textContent=(o.secret?'🔒 Rolagem secreta':'🎲 Rolando…');
- stage.append(tray,caption);
+ stage.append(canvas,caption);
  requestAnimationFrame(()=>{if(seq===diceAnimSeq)caption.classList.add('show');});
- diceCycleTimer=setInterval(()=>{
-  if(seq!==diceAnimSeq){clearInterval(diceCycleTimer);return;}
-  spans.forEach((span,i)=>{span.textContent=1+Math.floor(Math.random()*faces[i]);});
- },65);
- const dur=1020+Math.min(shown.length,10)*45;
- diceLandTimer=setTimeout(()=>{
+ const W=stage.clientWidth||innerWidth,H=stage.clientHeight||innerHeight;
+ const dpr=Math.min(devicePixelRatio||1,2);
+ canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+ const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+ const sys=document.body.dataset.system||'zeus';
+ const pal=sys==='tpk'?{hi:'#f2e2ba',mid:'#c9ab72',lo:'#8a6a38',ink:'#2a1c10',edge:'rgba(42,28,16,.85)',glow:'rgba(224,170,78,.55)'}
+  :sys==='custom'?{hi:'#5a5688',mid:'#2c2a4a',lo:'#14131f',ink:'#eef4ff',edge:'rgba(160,220,225,.75)',glow:'rgba(95,199,204,.55)'}
+  :{hi:'#7a3442',mid:'#47222c',lo:'#180d11',ink:'#ffffff',edge:'rgba(255,190,198,.75)',glow:'rgba(224,82,94,.55)'};
+ const scaleF=clamp(Math.min(W,H)/700,0.72,1.12);
+ const baseR=(shown.length<=2?58:shown.length<=4?50:shown.length<=8?42:shown.length<=12?36:30)*scaleF;
+ const cols=Math.max(1,Math.ceil(Math.sqrt(shown.length*(W/Math.max(H,1)))));
+ const rows=Math.ceil(shown.length/cols);
+ const slotGap=baseR*2.45;
+ const bounds={x0:baseR+10,x1:W-baseR-10,y0:84+baseR,y1:H-118-baseR};
+ if(bounds.y1<bounds.y0+40){bounds.y0=baseR+8;bounds.y1=H-baseR-70;}
+ const bodies=shown.map((value,i)=>{
+  const geo=diceGeometry(shownFaces[i]);
+  const col=i%cols,row=Math.floor(i/cols);
+  const inRow=Math.min(cols,shown.length-row*cols);
+  const slot={x:W/2+(col-(inRow-1)/2)*slotGap,
+              y:(bounds.y0+bounds.y1)/2+(row-(rows-1)/2)*slotGap};
+  const fromLeft=rng()<0.72;
+  const x=reduced?slot.x:(fromLeft?-baseR:W+baseR);
+  const y=reduced?slot.y:bounds.y0+rng()*(bounds.y1-bounds.y0);
+  const dir=fromLeft?1:-1;
+  return{value,faces:shownFaces[i],geo,slot,r:baseR*(0.92+rng()*0.16),
+   x,y,z:reduced?0:baseR*(1.2+rng()*1.6),
+   vx:reduced?0:dir*(W*(0.62+rng()*0.42)),
+   vy:reduced?0:(rng()-0.5)*H*0.55,
+   vz:reduced?0:240+rng()*230,
+   q:dqAxis([rng()-0.5,rng()-0.5,rng()-0.5],rng()*Math.PI*2),
+   spin:[(rng()-0.5)*16,(rng()-0.5)*16,(rng()-0.5)*10],
+   delay:reduced?0:i*0.04,landed:false,settleQ:null,settleFrom:null};});
+ const rollDur=reduced?0.25:1.28+Math.min(shown.length,10)*0.035;
+ const settleDur=reduced?0.2:0.58;
+ const total=rollDur+settleDur;
+ let start=null,last=null,landed=false,lastTick=0;
+ const ease=t=>t<0.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+ function stepBody(b,dt,t){
+  if(t<b.delay)return;
+  if(t>=rollDur){ /* pouso: desliza ao lugar e gira até a face do valor */
+   if(!b.settleFrom){b.settleFrom={x:b.x,y:b.y,z:b.z};b.settleQ=b.q;
+    b.targetQ=diceTargetQuat(b.geo,clamp(b.value,1,b.geo.kind));}
+   const k=ease(clamp((t-rollDur)/settleDur,0,1));
+   b.x=b.settleFrom.x+(b.slot.x-b.settleFrom.x)*k;
+   b.y=b.settleFrom.y+(b.slot.y-b.settleFrom.y)*k;
+   b.z=b.settleFrom.z*(1-k)+Math.sin(k*Math.PI)*b.r*0.35;
+   b.q=dqSlerp(b.settleQ,b.targetQ,k);
+   return;}
+  const sub=Math.max(1,Math.ceil(dt/(1/120))),h=dt/sub;
+  for(let s=0;s<sub;s++){
+   b.vz-=1550*h;b.z+=b.vz*h;b.x+=b.vx*h;b.y+=b.vy*h;
+   if(b.z<=0){b.z=0;
+    if(b.vz<-90){b.vz=-b.vz*0.46;b.vx*=0.82;b.vy*=0.82;
+     b.spin=[b.spin[0]*0.7+(rng()-0.5)*4,b.spin[1]*0.7+(rng()-0.5)*4,b.spin[2]*0.7];
+     if(t-lastTick>0.09&&Math.abs(b.vz)>130){lastTick=t;
+      if(typeof noiseHit==='function'&&typeof ensureAudio==='function'&&soundPrefs.on&&soundPrefs.fx&&ensureAudio())
+       noiseHit(0.035,900+rng()*900,0.10,0);}}
+    else{b.vz=0;
+     const sp=Math.hypot(b.vx,b.vy),dec=300*h;
+     if(sp>0){const f=Math.max(0,sp-dec)/sp;b.vx*=f;b.vy*=f;}}}
+   if(b.x<bounds.x0){b.x=bounds.x0;b.vx=Math.abs(b.vx)*0.58;b.vy*=0.9;}
+   if(b.x>bounds.x1){b.x=bounds.x1;b.vx=-Math.abs(b.vx)*0.58;b.vy*=0.9;}
+   if(b.y<bounds.y0){b.y=bounds.y0;b.vy=Math.abs(b.vy)*0.58;b.vx*=0.9;}
+   if(b.y>bounds.y1){b.y=bounds.y1;b.vy=-Math.abs(b.vy)*0.58;b.vx*=0.9;}
+   const grounded=b.z<=0.5;
+   const omega=grounded?[-b.vy/b.r,b.vx/b.r,b.spin[2]*0.35]:b.spin;
+   const wlen=DV.len(omega);
+   if(wlen>0.001)b.q=dqNorm(dqMul(dqAxis(omega,wlen*h),b.q));
+   if(grounded)b.spin[2]*=(1-1.6*h);
+  }}
+ function collide(){
+  for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++){
+   const a=bodies[i],b=bodies[j];
+   if(Math.abs(a.z-b.z)>a.r)continue;
+   const dx=b.x-a.x,dy=b.y-a.y,min=a.r+b.r,d2=dx*dx+dy*dy;
+   if(d2>0.01&&d2<min*min){const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,push=(min-d)/2;
+    a.x-=nx*push;a.y-=ny*push;b.x+=nx*push;b.y+=ny*push;
+    const rvx=b.vx-a.vx,rvy=b.vy-a.vy,rel=rvx*nx+rvy*ny;
+    if(rel<0){const imp=-rel*0.72;
+     a.vx-=imp*nx;a.vy-=imp*ny;b.vx+=imp*nx;b.vy+=imp*ny;}}}}
+ function drawBody(b,t){
+  if(t<b.delay)return;
+  const view=DV.norm([0,0.32,0.947]),light=DV.norm([-0.45,-0.55,0.72]);
+  const shScale=clamp(1-b.z/(b.r*7),0.45,1);
+  ctx.save();
+  ctx.fillStyle='rgba(0,0,0,'+(0.52*shScale)+')';
+  ctx.beginPath();
+  ctx.ellipse(b.x+b.z*0.16,b.y+b.r*0.82,b.r*1.02*shScale,b.r*0.30*shScale,0,0,Math.PI*2);
+  ctx.fill();ctx.restore();
+  const proj=v=>{const p=dqRot(b.q,v);
+   return{x:b.x+p[0]*b.r,y:b.y+p[1]*b.r*0.947-(b.z+p[2]*b.r*0.32),depth:DV.dot(p,view),p};};
+  const pts=b.geo.verts.map(proj);
+  const drawFaces=b.geo.faces.map(f=>{
+   const n=dqRot(b.q,f.normal),cen=dqRot(b.q,f.cen);
+   return{f,n,facing:DV.dot(n,view),depth:DV.dot(cen,view),
+    cx:b.x+cen[0]*b.r,cy:b.y+cen[1]*b.r*0.947-(b.z+cen[2]*b.r*0.32)};})
+   .filter(d=>d.facing>0.02).sort((a,c)=>a.depth-c.depth);
+  drawFaces.forEach(d=>{
+   const lum=clamp(0.34+0.78*Math.max(0,DV.dot(d.n,light)),0,1.12);
+   ctx.beginPath();
+   d.f.idx.forEach((vi,k)=>{const p=pts[vi];
+    if(k===0)ctx.moveTo(p.x,p.y);else ctx.lineTo(p.x,p.y);});
+   ctx.closePath();
+   ctx.globalAlpha=1;
+   ctx.fillStyle=diceShade(pal,lum);ctx.fill();
+   ctx.globalAlpha=1;ctx.lineWidth=Math.max(1.2,b.r*0.045);
+   ctx.strokeStyle=pal.edge;ctx.stroke();
+   if(d.facing>0.45){
+    const label=b.faces===100&&d.f.value===10?'00':String(
+     b.geo.kind===b.faces||b.faces===100?d.f.value:
+     ((d.f.value-1)%b.faces)+1);
+    const fs=b.r*(label.length>1?0.52:0.66)*clamp(d.facing+0.25,0.55,1);
+    ctx.font='800 '+fs+'px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace';
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.globalAlpha=clamp((d.facing-0.3)*1.8,0,1);
+    ctx.fillStyle=pal.ink;
+    ctx.shadowColor='rgba(0,0,0,.55)';ctx.shadowBlur=3;ctx.shadowOffsetY=1;
+    ctx.fillText(label,d.cx,d.cy);
+    ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.globalAlpha=1;}});
+  if(landed){ctx.save();
+   ctx.strokeStyle=o.botch?'rgba(255,40,60,.95)':o.crit?'rgba(255,200,87,.95)':
+    o.good?'rgba(61,220,132,.85)':'rgba(255,70,84,.6)';
+   ctx.lineWidth=3;ctx.shadowColor=ctx.strokeStyle;ctx.shadowBlur=18;
+   ctx.beginPath();ctx.ellipse(b.x,b.y+b.r*0.82,b.r*1.08,b.r*0.34,0,0,Math.PI*2);
+   ctx.stroke();ctx.restore();}}
+ function frame(now){
   if(seq!==diceAnimSeq)return;
-  clearInterval(diceCycleTimer);
-  const cls=o.botch?'botch':o.crit?'crit':o.good?'good':'bad';
-  tray.querySelectorAll('.rollDie').forEach((die,i)=>{
-   spans[i].textContent=shown[i];
-   die.classList.add('landed',cls);
-  });
-  caption.className='show '+cls;
-  caption.textContent=(o.secret?'🔒 ':'')+(o.caption||'');
-  if(o.onLand)o.onLand();
-  diceHideTimer=setTimeout(()=>{
-   if(seq!==diceAnimSeq)return;
-   stage.hidden=true;stage.innerHTML='';
-  },2700);
- },dur);
+  if(start===null){start=now;last=now;}
+  const t=(now-start)/1000,dt=Math.min(0.05,(now-last)/1000);last=now;
+  bodies.forEach(b=>stepBody(b,dt,t));
+  if(t<rollDur)collide();
+  ctx.clearRect(0,0,W,H);
+  bodies.slice().sort((a,b)=>a.y-b.y).forEach(b=>drawBody(b,t));
+  if(dice.length>shown.length){
+   ctx.font='800 20px system-ui,sans-serif';ctx.textAlign='center';
+   ctx.fillStyle='rgba(8,6,6,.88)';
+   const label='+'+(dice.length-shown.length),tw=ctx.measureText(label).width+28;
+   ctx.beginPath();ctx.roundRect(W/2-tw/2,bounds.y1+baseR+14,tw,34,17);ctx.fill();
+   ctx.fillStyle='#fff';ctx.fillText(label,W/2,bounds.y1+baseR+37);}
+  if(t>=total&&!landed){landed=true;
+   bodies.forEach(b=>{b.x=b.slot.x;b.y=b.slot.y;b.z=0;
+    b.q=diceTargetQuat(b.geo,clamp(b.value,1,b.geo.kind));});
+   ctx.clearRect(0,0,W,H);
+   bodies.slice().sort((a,b)=>a.y-b.y).forEach(b=>drawBody(b,t));
+   const cls=o.botch?'botch':o.crit?'crit':o.good?'good':'bad';
+   caption.className='show '+cls;
+   caption.textContent=(o.secret?'🔒 ':'')+(o.caption||'');
+   if(o.onLand)o.onLand();
+   diceHideTimer=setTimeout(()=>{
+    if(seq!==diceAnimSeq)return;
+    stage.hidden=true;stage.innerHTML='';
+   },2700);
+   return;}
+  diceRaf=requestAnimationFrame(frame);}
+ diceRaf=requestAnimationFrame(frame);
 }
 function showDiceAnimMessage(d){
  if(!d||!Array.isArray(d.dice))return;
  animateDiceRoll({dice:d.dice.slice(0,60),faces:Array.isArray(d.faces)?d.faces:[],
-  caption:str(d.caption||'',120),good:!!d.good,crit:!!d.crit,botch:!!d.botch});
+  caption:str(d.caption||'',120),good:!!d.good,crit:!!d.crit,botch:!!d.botch,seed:d.seed});
 }
 function spawnAltFloat(tokenId,text,good){
  const t=state.tokens.find(q=>q.id===tokenId);if(!t)return;
@@ -1599,7 +1789,7 @@ function showAltRollResult(d){
  };
  animateDiceRoll({dice:d.dice||[],faces:d.dieFaces||[],
   caption:(d.who?d.who+' · ':'')+(d.float||d.verdict||''),
-  good:!!d.good,crit:!!d.crit,botch:!!d.botch,secret:!!d.secret,onLand:reveal});}
+  good:!!d.good,crit:!!d.crit,botch:!!d.botch,secret:!!d.secret,seed:d.seed,onLand:reveal});}
 function executeAltRoll(senderName,req){
  const t=state.tokens.find(q=>q.id===req.tokenId);
  if(!t)return;
@@ -1663,7 +1853,7 @@ function executeAltRoll(senderName,req){
      float=String(total);
    }
  }else return;
- const result={type:'roll-result',alt:true,dice,dieFaces,verdict,good,float,crit,botch,who:t.name,tokenId:t.id,secret};
+ const result={type:'roll-result',alt:true,dice,dieFaces,verdict,good,float,crit,botch,who:t.name,tokenId:t.id,secret,seed:Math.floor(Math.random()*4294967296)};
  showAltRollResult(result);
  if(secret)playFx('dice');else fx('dice');
  if(!secret)log('roll','🎲 '+verdict);
@@ -3281,7 +3471,7 @@ function showRollResult(d){
  };
  animateDiceRoll({dice:d.dice,faces:d.dice.map(()=>10),
   caption:(d.who?String(d.who).split(' (')[0]+' · ':'')+str(d.verdict||'',60),
-  good:+d.suc>0,botch:!!d.botch,onLand:reveal});
+  good:+d.suc>0,botch:!!d.botch,seed:d.seed,onLand:reveal});
 }
 function rollDice(pool,opts={}){
  pool=clamp(Math.round(pool)||1,1,30);
@@ -3308,7 +3498,8 @@ function rollDice(pool,opts={}){
  if(!secret)log('roll','🎲 '+who+': '+pool+'d10 dif '+diff+' → ['+dice.join(', ')+'] = '+verdict+'.');
  gmEvent('rolagem',who,(secret?'[secreta] ':'')+pool+'d10 dif '+diff+' → ['+dice.join(', ')+'] = '+verdict+'.');
  lastRoll={pool,diff,secret,tokenId:opts.tokenId||selectedId||''};
- animateDiceRoll({dice,faces:dice.map(()=>10),
+ const rollSeed=Math.floor(Math.random()*4294967296);
+ animateDiceRoll({dice,faces:dice.map(()=>10),seed:rollSeed,
   caption:(who?String(who).split(' (')[0]+' · ':'')+verdict,
   good:suc>0,botch,secret,onLand:()=>{
    const faces=$('#diceFaces');faces.innerHTML='';
@@ -3321,7 +3512,7 @@ function rollDice(pool,opts={}){
   }});
  save();
  if(me.role==='gm'&&!secret){
-   const res={type:'roll-result',dice,suc,botch,verdict,diff,who,tokenId:lastRoll.tokenId};
+   const res={type:'roll-result',dice,suc,botch,verdict,diff,who,tokenId:lastRoll.tokenId,seed:rollSeed};
    broadcastOnline(res);
    if(bc){try{bc.postMessage(res);}catch(e){}}
  }
@@ -3677,10 +3868,11 @@ $('#btnInitFromTokens').onclick=()=>{
    return {nat,faces,hidden:!!t.hidden,item:{id:uid(),name:t.name,tokenId:t.id,owner:(state.owners&&state.owners[t.id])||'',val:nat+bonus}};});
  state.initiative=initRolls.map(r=>r.item).sort((a,b)=>b.val-a.val);
  const pubRolls=initRolls.filter(r=>!r.hidden);
- animateDiceRoll({dice:initRolls.map(r=>r.nat),faces:initRolls.map(r=>r.faces),
+ const initSeed=Math.floor(Math.random()*4294967296);
+  animateDiceRoll({dice:initRolls.map(r=>r.nat),faces:initRolls.map(r=>r.faces),seed:initSeed,
   caption:'Iniciativa',good:true});
  if(pubRolls.length){
-   const anim={type:'dice-anim',dice:pubRolls.map(r=>r.nat),faces:pubRolls.map(r=>r.faces),caption:'Iniciativa',good:true};
+   const anim={type:'dice-anim',dice:pubRolls.map(r=>r.nat),faces:pubRolls.map(r=>r.faces),caption:'Iniciativa',good:true,seed:initSeed};
    broadcastOnline(anim);
    if(bc){try{bc.postMessage(anim);}catch(e){}}
  }
