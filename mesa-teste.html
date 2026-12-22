@@ -283,7 +283,7 @@ h3:first-child{margin-top:0}
 #btnBackBoard{background:#262020;border-color:#3d3333;color:var(--txt);font-weight:600;letter-spacing:0;font-size:14.5px}
 #panelTitle{letter-spacing:0;font-size:13.5px;font-weight:600;color:var(--mut)}
 #btnSound.on{background:#332426;border-color:#7a3a40;color:#fff}
-#turnDock{background:#1a1515;border-bottom:1px solid #2c2424;padding:12px 14px}
+#turnDock{background:#1a1515;border:1px solid #2c2424;border-radius:10px;padding:12px 14px;margin-bottom:14px}
 #turnDockTitle{letter-spacing:0;font-size:13px;font-weight:600}
 #turnDockMain{font-size:17px;font-weight:700}
 #tabs{border-bottom:1px solid #2c2424}
@@ -493,18 +493,6 @@ body[data-system="custom"]{--red:#d9a441;--red2:#8a6420;--line:#4a4030}
       <span id="panelTitle">Cena</span>
       <button id="btnClosePanel" title="Fechar o painel e ver o tabuleiro">✕</button>
     </div>
-    <section id="turnDock" aria-label="Controle de turno">
-      <div id="turnDockTitle">Combate</div>
-      <div id="turnDockMain">Sem iniciativa</div>
-      <div id="turnDockSub">O mestre monta a ordem na aba Iniciativa.</div>
-      <div class="row" id="claimRow" hidden><label>Meu personagem</label><select id="myTokenSel" class="grow"></select></div>
-      <button class="primary" id="btnPassTurnDock" disabled>▶ Passar turno</button>
-      <div class="turnControls gmOnly" id="gmTurnControls">
-        <button id="btnStartCombat">▶ Iniciar combate</button>
-        <button id="btnPrevTurn">↩ Voltar turno</button>
-        <button id="btnEndCombat">⏹ Encerrar</button>
-      </div>
-    </section>
     <div id="tabs">
       <button data-tab="scene" class="on">Cena</button>
       <button data-tab="sheet">Ficha</button>
@@ -621,6 +609,18 @@ body[data-system="custom"]{--red:#d9a441;--red2:#8a6420;--line:#4a4030}
     </div>
 
     <div class="tabPage" id="tab-dice">
+    <section id="turnDock" aria-label="Controle de turno">
+      <div id="turnDockTitle">Combate</div>
+      <div id="turnDockMain">Sem iniciativa</div>
+      <div id="turnDockSub">O mestre monta a ordem na aba Iniciativa.</div>
+      <div class="row" id="claimRow" hidden><label>Meu personagem</label><select id="myTokenSel" class="grow"></select></div>
+      <button class="primary" id="btnPassTurnDock" disabled>▶ Passar turno</button>
+      <div class="turnControls gmOnly" id="gmTurnControls">
+        <button id="btnStartCombat">▶ Iniciar combate</button>
+        <button id="btnPrevTurn">↩ Voltar turno</button>
+        <button id="btnEndCombat">⏹ Encerrar</button>
+      </div>
+    </section>
       <div id="altDice" hidden></div>
       <h3 class="zeusDiceOnly">Dados Storyteller (d10)</h3>
       <div class="row zeusDiceOnly"><label>Parada</label><input type="number" id="dicePool" min="1" max="30" value="5">
