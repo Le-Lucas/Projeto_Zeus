@@ -90,6 +90,7 @@ body[data-system="tpk"] .sceneAsset .assetArt{border-color:rgba(217,164,65,.38);
 .initChip.next .n{background:#dffcff;color:#00252a;border-color:#fff}
 .initChip.done{color:#3ddc84;border-color:#2c6b45}
 .initChip.done .n{color:#3ddc84;border-color:#2c6b45}
+#initBar button,#zoomBtns button{touch-action:manipulation}
 #btnNextTurnBar{flex:0 0 auto;margin-left:auto;background:var(--red2);border-color:var(--red);color:#fff;font-weight:800;padding:8px 11px}
 #turnDock{border-bottom:1px solid var(--line);background:linear-gradient(180deg,#2a1518,#1a1012);padding:10px 12px}
 #turnDock.mine{box-shadow:inset 0 0 0 2px var(--gold)}
@@ -386,6 +387,22 @@ body[data-system="custom"]{--red:#d9a441;--red2:#8a6420;--line:#4a4030}
 .altRow{display:grid;grid-template-columns:1fr 76px auto;gap:6px;align-items:center}.altRow input{width:100%}
 #altSheet textarea{width:100%}#altSheet h4,#altDice h4{margin:18px 0 6px}
 @media(max-width:520px){.altTable{grid-template-columns:1.2fr .75fr .6fr .6fr .7fr .85fr;font-size:12px}.systemCard{padding:20px}}
+
+/* Correção 2026-12-22: abas sempre visíveis no celular.
+   Sem o bloco de turno no topo, panelBar+abas ficavam atrás do
+   cabeçalho (#top, z-index 30) porque o painel fixo tinha z-index 20. */
+#panelBar,#tabs{flex:0 0 auto}
+.tabPage{min-height:0}
+@media(max-width:820px){
+  #side{z-index:60;width:min(380px,94vw);max-width:94vw;height:100dvh}
+  #panelBar{padding:8px;gap:6px}
+  #panelTitle{display:none}
+  #btnBackBoard{flex:1 1 auto;min-width:0;padding:12px 6px}
+  #btnShowBoard{flex:0 0 auto;padding:12px 8px}
+  #btnClosePanel{flex:0 0 48px;padding:12px 0}
+  #tabs{display:grid;grid-template-columns:repeat(3,1fr);background:var(--panel)}
+  #tabs button{min-height:48px;padding:10px 2px;font-size:13px;line-height:1.15;white-space:nowrap}
+}
 </style>
 </head>
 <body>
@@ -1957,7 +1974,7 @@ function mergeClientState(msg){
    inc.initiative.every((it,i)=>pubIdx[i]&&pubIdx[i].it.id===it.id);
  if(sameOrder&&state.combat.active&&inc.combat&&inc.combat.active&&typeof inc.turn==='number'){
    const cur=currentInit();
-   const curIsSender=cur&&(normName(initOwner(cur))===normName(sender)||normName(cur.name)===normName(sender));
+   const curIsSender=initIsSender(cur,sender,senderId);
    const expectedPub=(pubIdx.findIndex(x=>x.i===state.turn)+1)%Math.max(1,pubIdx.length);
    if(curIsSender&&inc.turn===expectedPub&&pubIdx[inc.turn]){
      const prev=cur;const oldRound=state.combat.round;state.turn=pubIdx[inc.turn].i;
@@ -1965,6 +1982,7 @@ function mergeClientState(msg){
        state.combat.round=clamp(inc.combat.round,state.combat.round,state.combat.round+1);
      if(state.combat.round>oldRound)clearAttacks('fim da rodada '+oldRound,false);
      const now=currentInit();
+     log('sys','▶ '+sender+' passou o turno de '+prev.name+'. Agora age '+now.name+' (rodada '+state.combat.round+').');
      gmEvent('iniciativa',now.name,'turno recebido de '+prev.name+' (passado por '+sender+'); rodada '+state.combat.round+'.');
    }
  }
@@ -2072,6 +2090,9 @@ function handlePeerMessage(conn,data){
    if(data.type==='client-state'){
      if(!conn._zeusHello||data.role==='gm')return; // sem hello aceito (e sem reivindicar mestre), sem escrita na sala
      mergeClientState({...data,from:conn._zeusName,clientId:conn._zeusClientId});return;}
+   if(data.type==='pass-turn'){
+     if(!conn._zeusHello||data.role==='gm')return;
+     hostPassTurn(conn._zeusName,conn._zeusClientId,data);return;}
  }else{
    if(data.type==='state'){applyAuthoritativeState(data.state,data.rev,data.epoch);return;}
    if(data.type==='presence'){applyPresenceList(data.members);return;}
@@ -2243,6 +2264,7 @@ function enter(room,create,systemChoice){
      if(d.type==='presence-leave'){removePresenceMember(d.clientId,true);if(me.role==='gm')broadcastPresence();return;}
      if(d.type==='presence'&&me.role!=='gm'){applyPresenceList(d.members);return;}
      if(me.role==='gm'&&d.type==='client-state'){mergeClientState(d);return;}
+     if(me.role==='gm'&&d.type==='pass-turn'&&d.role!=='gm'){hostPassTurn(d.from||d.name||'Jogador',d.clientId||'',d);return;}
      if(me.role!=='gm'&&d.type==='state'&&d.role==='gm'){applyAuthoritativeState(d.state,d.rev,d.epoch);return;}
    };
    bc.postMessage({type:'presence-join',from:me.name,clientId,name:me.name,role:me.role,invite:inviteMode});
@@ -2483,7 +2505,15 @@ function initOwner(it){
 function isMyTurn(){
  const cur=currentInit();if(!cur||!state.combat.active)return false;
  const mine=normName(me.name);
- return normName(initOwner(cur))===mine||normName(cur.name)===mine;
+ if(normName(initOwner(cur))===mine||normName(cur.name)===mine)return true;
+ const tok=cur.tokenId&&(state.tokens||[]).find(t=>t.id===cur.tokenId);
+ return !!(tok&&isTokenMine(tok,me.name,clientId));
+}
+function initIsSender(cur,sender,senderId){
+ if(!cur)return false;
+ if(normName(initOwner(cur))===normName(sender)||normName(cur.name)===normName(sender))return true;
+ const tok=cur.tokenId&&(state.tokens||[]).find(t=>t.id===cur.tokenId);
+ return !!(tok&&isTokenMine(tok,sender,senderId));
 }
 function canPassTurn(){return !!(state&&state.combat&&state.combat.active&&state.initiative.length&&(me.role==='gm'||isMyTurn()));}
 function clearAttacks(reason,announce=true){
@@ -2825,21 +2855,54 @@ function setCurrentTurn(i){
  announceTurn('Turno ajustado pelo mestre.');
  renderInit();renderTokens();save();
 }
+function advanceTurn(actor){
+ ensureCombat();
+ if(!state.combat.active||!state.initiative.length)return false;
+ const prev=currentInit();const oldRound=state.combat.round;
+ state.turn++;
+ let newRound=false;
+ if(state.turn>=state.initiative.length){state.turn=0;state.combat.round++;newRound=true;clearAttacks('fim da rodada '+oldRound,false);}
+ const cur=currentInit();fx('turn');
+ log('sys','▶ '+actor+' passou o turno de '+prev.name+'. '+(newRound?'Rodada '+state.combat.round+' começou e as setas de ataque foram limpas. ':'')+'Agora age '+cur.name+'.');
+ gmEvent('iniciativa',cur.name,'turno recebido de '+prev.name+' (passado por '+actor+'); rodada '+state.combat.round+'.');
+ announceTurn(newRound?'Nova rodada.':'Turno passado.');
+ renderInit();renderTokens();save();
+ return true;
+}
+function hostPassTurn(sender,senderId,req){
+ if(me.role!=='gm')return false;
+ ensureCombat();
+ const cur=currentInit();
+ if(!state.combat.active||!cur)return false;
+ if(req&&req.initId&&req.initId!==cur.id)return false; // pedido velho/duplicado
+ if(req&&typeof req.round==='number'&&req.round!==state.combat.round)return false;
+ if(!initIsSender(cur,sender,senderId))return false; // só quem está na vez passa
+ return advanceTurn(sender);
+}
 function passTurn(){
  ensureCombat();
  if(!canPassTurn()){
    $('#hint').textContent=state.combat.active&&currentInit()?('Agora é a vez de '+currentInit().name+'. Só esse jogador ou o mestre pode passar o turno.'):'Combate não iniciado.';
    renderTurnDock();return;
  }
- const prev=currentInit();const oldRound=state.combat.round;
- state.turn++;
- let newRound=false;
- if(state.turn>=state.initiative.length){state.turn=0;state.combat.round++;newRound=true;clearAttacks('fim da rodada '+oldRound,false);}
- const cur=currentInit();fx('turn');
- log('sys','▶ '+me.name+' passou o turno de '+prev.name+'. '+(newRound?'Rodada '+state.combat.round+' começou e as setas de ataque foram limpas. ':'')+'Agora age '+cur.name+'.');
- gmEvent('iniciativa',cur.name,'turno recebido de '+prev.name+' (passado por '+me.name+'); rodada '+state.combat.round+'.');
- announceTurn(newRound?'Nova rodada.':'Turno passado.');
- renderInit();renderTokens();save();
+ if(me.role==='gm'){advanceTurn(me.name);return;}
+ const cur=currentInit(),round=state.combat.round;
+ const gmPresent=[...presenceMembers.values()].some(m=>m.role==='gm');
+ if((hostConn&&hostConn.open)||(bc&&gmPresent)){
+   // Jogador pede; o mestre hospedeiro valida e distribui o estado.
+   const req={type:'pass-turn',from:me.name,clientId,role:'player',invite:inviteMode,initId:cur&&cur.id,round};
+   if(bc){try{bc.postMessage(req);}catch(e){}}
+   sendPeer(hostConn,req);
+   $('#hint').textContent='▶ Passando seu turno…';
+   setTimeout(()=>{
+     const now=currentInit();
+     if(state.combat.active&&now&&cur&&now.id===cur.id&&state.combat.round===round&&canPassTurn()){
+       advanceTurn(me.name); // sem resposta do hospedeiro: caminho antigo via estado do cliente
+     }
+   },1600);
+   return;
+ }
+ advanceTurn(me.name);
 }
 function prevTurn(){
  if(me.role!=='gm'||!state.combat.active||!state.initiative.length)return;
@@ -3132,6 +3195,7 @@ function tokenDown(ev,id){
 const stage=$('#stageWrap');
 stage.addEventListener('pointerdown',ev=>{
  if(ev.target.closest('.token')||ev.target.closest('.sceneAsset'))return;
+ if(ev.target.closest('#initBar,#zoomBtns,button'))return; // botão sobre o mapa: o clique é dele, não pan do tabuleiro
  const p=toWorld(ev);
  if(tool==='ping'){fx('ping',{x:Math.round(p.x),y:Math.round(p.y)});spawnPing(p.x,p.y);if(me.role==='gm'){log('sys','📍 '+me.name+' marcou um ponto no mapa.');save();}return;}
  if(tool==='draw'){drag={kind:'draw',points:[[p.x,p.y]]};state.drawings.push({points:drag.points,color:me.role==='gm'?'#ff4654':'#37e0e6'});}
