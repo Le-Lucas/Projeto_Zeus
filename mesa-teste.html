@@ -648,6 +648,11 @@ body[data-system="custom"]{--red:#d9a441;--red2:#8a6420;--line:#4a4030}
       <h3 class="zeusSheetOnly">Habilidades</h3><div class="attrGrid zeusSheetOnly" id="skills"></div>
       <h3 class="zeusSheetOnly">Virtudes</h3><div class="attrGrid zeusSheetOnly" id="virtues"></div>
       <div class="row zeusSheetOnly"><span class="grow" id="poolTxt">Parada: 0 dados</span><button class="primary" id="btnRollSheet">🎲 Rolar parada</button></div>
+      <h3 class="zeusSheetOnly">Arma e absorção</h3>
+      <div class="row zeusSheetOnly"><label>Arma</label><input id="zeusWeapon" class="grow" placeholder="Ex.: pistola, rifle, lâmina">
+      <label>Dano</label><input type="number" id="zeusWeaponDamage" min="1" max="15" style="width:64px"><span>d10</span></div>
+      <div class="row zeusSheetOnly"><label>Absorção extra (armadura)</label><input type="number" id="zeusSoakBonus" min="0" max="10" style="width:64px">
+      <span class="small">No target: dano da arma rola contra Vigor + absorção.</span></div>
       <label class="small">Notas / vantagens do universo</label>
       <textarea id="sheetNotes" placeholder="Qualidades, defeitos, equipamentos, segredos..."></textarea>
       <p class="small" id="sheetLockTxt"></p>
@@ -1934,16 +1939,19 @@ function sanitizeDuels(raw,tokIds){
    amount:Math.round(num(d.damage.amount,0,0,9999)),crit:!!d.damage.crit,
    label:str(d.damage.label||'',120)}:null;
   out.push({id,fromId,toId,
-   phase:['locked','awaitDefense','awaitDamage','revideOffer','done','cancelled'].includes(d.phase)?d.phase:'locked',
+   phase:['locked','awaitDefense','awaitSoak','awaitDamage','revideOffer','done','cancelled'].includes(d.phase)?d.phase:'locked',
    system:['tpk','custom','zeus'].includes(d.system)?d.system:'zeus',
    secret:!!d.secret,revide:!!d.revide,by:str(d.by||'',60),t:num(d.t,Date.now(),0,9e15),
-   attack:sanitizeDuelRoll(d.attack),defense:sanitizeDuelRoll(d.defense),damage:dmg,
+   attack:sanitizeDuelRoll(d.attack),defense:sanitizeDuelRoll(d.defense),
+   weapon:d.weapon&&typeof d.weapon==='object'?{name:str(d.weapon.name||'Arma',60)||'Arma',damage:Math.round(num(d.weapon.damage,4,1,15))}:null,
+   remaining:Math.round(num(d.remaining,0,0,99)),
+   damageRoll:sanitizeDuelRoll(d.damageRoll),soak:sanitizeDuelRoll(d.soak),damage:dmg,
    applied:d.applied==null?null:Math.round(num(d.applied,0,0,9999)),
    verdict:str(d.verdict||'',300)});
  });
  return out;}
 function duelToken(id){return state?state.tokens.find(t=>t.id===id):null;}
-function activeDuels(){return ensureDuels().filter(d=>['locked','awaitDefense','awaitDamage','revideOffer'].includes(d.phase));}
+function activeDuels(){return ensureDuels().filter(d=>['locked','awaitDefense','awaitSoak','awaitDamage','revideOffer'].includes(d.phase));}
 function duelById(id){return ensureDuels().find(d=>d.id===id)||null;}
 function lockedDuelFor(fromId){return activeDuels().find(d=>d.fromId===fromId&&d.phase==='locked')||null;}
 function duelDefenderOnline(t){
@@ -1955,33 +1963,41 @@ function duelQueueBlock(d){
  /* Uma disputa por defensor: quem já rolou o ataque espera a
     disputa anterior contra o mesmo alvo fechar. */
  return activeDuels().some(q=>q.id!==d.id&&q.toId===d.toId&&q.t<d.t&&
-  ['awaitDefense','awaitDamage','revideOffer'].includes(q.phase));}
+  ['awaitDefense','awaitSoak','awaitDamage','revideOffer'].includes(q.phase));}
 function duelAttackerBusy(d){
  return activeDuels().some(q=>q.id!==d.id&&q.fromId===d.fromId&&
-  ['awaitDefense','awaitDamage','revideOffer'].includes(q.phase));}
+  ['awaitDefense','awaitSoak','awaitDamage','revideOffer'].includes(q.phase));}
 function duelCanAttack(d){return !!d&&d.phase==='locked'&&(me.role==='gm'||canControlToken(duelToken(d.fromId)));}
 function duelCanDefend(d){
- if(!d||d.phase!=='awaitDefense')return false;
+ if(!d||!['awaitDefense','awaitSoak'].includes(d.phase))return false;
  const to=duelToken(d.toId);
  return me.role==='gm'||canControlToken(to);}
 function duelBroadcast(result){
  if(result.secret)return;
  broadcastOnline(result);
  if(bc){try{bc.postMessage(result);}catch(e){}}}
-function duelAnim(d,roll,caption,float,good){
+function duelAnim(d,roll,caption,float,good,chain){
  const result={type:'duel-result',duelId:d.id,tokenId:float&&float.tokenId?float.tokenId:d.fromId,
   dice:roll?roll.dice:[],faces:roll?roll.faces:[],caption:str(caption||'',120),
   float:float?str(float.text||'',40):'',good:!!good,secret:!!d.secret,
+  chain:chain?{dice:chain.roll?chain.roll.dice:[],faces:chain.roll?chain.roll.faces:[],
+   caption:str(chain.caption||'',120),good:!!chain.good,
+   seed:Math.floor(Math.random()*4294967296)}:null,
   seed:Math.floor(Math.random()*4294967296)};
  showDuelResult(result);
  duelBroadcast(result);}
 function showDuelResult(d){
  if(!d)return;
  const reveal=()=>{if(d.float&&d.tokenId)spawnAltFloat(d.tokenId,d.float,!!d.good);};
+ const thenChain=()=>{
+  if(d.chain&&Array.isArray(d.chain.dice)&&d.chain.dice.length)
+   animateDiceRoll({dice:d.chain.dice.slice(0,60),faces:Array.isArray(d.chain.faces)?d.chain.faces:[],
+    caption:str(d.chain.caption||'',120),good:!!d.chain.good,secret:!!d.secret,seed:d.chain.seed,onLand:reveal});
+  else reveal();};
  if(Array.isArray(d.dice)&&d.dice.length)
   animateDiceRoll({dice:d.dice.slice(0,60),faces:Array.isArray(d.faces)?d.faces:[],
-   caption:str(d.caption||'',120),good:!!d.good,secret:!!d.secret,seed:d.seed,onLand:reveal});
- else reveal();}
+   caption:str(d.caption||'',120),good:!!d.good,secret:!!d.secret,seed:d.seed,onLand:thenChain});
+ else thenChain();}
 function duelLog(d,text){
  if(d.secret)gmEvent('ataque',duelToken(d.fromId)?duelToken(d.fromId).name:'','[secreto] '+text);
  else{log('sys',text);gmEvent('ataque',duelToken(d.fromId)?duelToken(d.fromId).name:'',text);}}
@@ -2002,12 +2018,12 @@ function hostDuelLock(sender,senderId,fromId,toId,fromGm,opts={}){
  /* Trocar de alvo antes de rolar: a trava antiga sai sem tocar em ficha. */
  state.duels=state.duels.filter(d=>!(d.fromId===fromId&&d.phase==='locked'));
  const d={id:uid(),fromId,toId,phase:'locked',system:systemOf(),secret:false,
-  revide:!!opts.revide,by:sender,t:Date.now(),attack:null,defense:null,damage:null,applied:null,verdict:''};
+  revide:!!opts.revide,by:sender,t:Date.now(),attack:null,defense:null,weapon:null,remaining:0,damageRoll:null,soak:null,damage:null,applied:null,verdict:''};
  state.duels.push(d);state.duels=state.duels.slice(-40);
  duelArrow(fromId,toId,sender);
  duelLog(d,'🎯 Alvo travado: '+from.name+' → '+to.name+(d.revide?' (revide)':'')+'. '+
   (systemOf()==='tpk'?'Role o ataque; '+to.name+' responde com a defesa.':
-   systemOf()==='zeus'?'Role a parada de ataque; '+to.name+' responde com a parada de defesa.':
+   systemOf()==='zeus'?'Role a parada de ataque; '+to.name+' responde com a defesa e, se passar, o dano da arma rola contra o Vigor.':
    'Role o ataque; '+to.name+' responde com a rolagem de defesa.'));
  fx('select');
  renderAll();save();
@@ -2021,6 +2037,9 @@ function zeusPoolRoll(pool,diff){
  const rawSuc=dice.filter(v=>v>=diff).length;
  let suc=rawSuc;if(cfg.cancel)suc=Math.max(0,suc-ones);
  return {dice,suc,botch:cfg.botch&&rawSuc===0&&ones>0};}
+function zeusWeaponOf(t){const sh=t?state.sheets[t.id]:null;const z=sh&&sh.zeus?sh.zeus:{};
+ return {name:str(z.weapon||'Arma',60)||'Arma',damage:clamp(Math.round(+z.damage)||4,1,15),
+  soakBonus:clamp(Math.round(+z.soakBonus)||0,0,10)};}
 function zeusTraitPool(t,attr,skill){
  const sh=t?state.sheets[t.id]:null;if(!sh)return 1;
  return clamp((+sh.attrs[attr]||0)+(+sh.skills[skill]||0),1,30);}
@@ -2059,6 +2078,9 @@ function hostDuelAttack(sender,senderId,req,fromGm){
  }else if(sys==='zeus'){
   const pool=clamp(Math.round(+req.pool)||zeusTraitPool(from,'Destreza','Briga'),1,30);
   const diff=clamp(state.diceCfg.diff||6,2,10);
+  const sheetW=zeusWeaponOf(from);
+  d.weapon={name:str(req.weapon||sheetW.name,60)||sheetW.name,
+   damage:clamp(Math.round(+req.weaponDamage)||sheetW.damage,1,15)};
   const r=zeusPoolRoll(pool,diff);
   d.attack={dice:r.dice,faces:r.dice.map(()=>10),nat:0,bonus:0,total:r.suc,suc:r.suc,
    label:pool+'d10 dif '+diff,crit:false,botch:r.botch,pool,diff,expr:''};
@@ -2137,10 +2159,14 @@ function hostDuelDefense(sender,senderId,req,fromGm){
   hit=remaining>0;
   caption=to.name+' defende: '+r.suc+(r.suc===1?' sucesso':' sucessos')+' contra '+d.attack.suc;
   if(hit){
-   d.damage={dice:[],faces:[],raw:remaining,rd:0,amount:remaining,crit:false,
-    label:'Sucessos que sobraram: '+d.attack.suc+' − '+r.suc+' = '+remaining+' de dano proposto na Vitalidade'};
-   d.phase='awaitDamage';
-   d.verdict=from.name+' passou a defesa de '+to.name+'. '+d.damage.label+'. Vitalidade '+to.hp+' → '+Math.max(0,to.hp-remaining)+'.';
+   /* Terceira batida, na mesma cena: dano da arma contra o Vigor.
+      Sucessos extras do ataque (além do primeiro) somam dados de dano. */
+   d.remaining=remaining;d.damage=null;d.phase='awaitSoak';
+   const w=d.weapon||zeusWeaponOf(from);d.weapon=w;
+   const dmgPool=w.damage+Math.max(0,remaining-1);
+   const soakPool=clamp((+((state.sheets[to.id]||{}).attrs||{})['Vigor']||0)+zeusWeaponOf(to).soakBonus,0,30);
+   d.verdict=from.name+' passou a defesa de '+to.name+' ('+d.attack.suc+' × '+r.suc+'). '+
+    'Agora o dano: '+w.name+' '+dmgPool+'d10 contra o Vigor de '+to.name+' ('+soakPool+'d10).';
   }else{
    d.phase='done';
    d.verdict=to.name+' se safou: a defesa cancelou o ataque ('+d.attack.suc+' × '+r.suc+'). Sem dano.';
@@ -2169,13 +2195,54 @@ function hostDuelDefense(sender,senderId,req,fromGm){
  duelLog(d,'🛡️ '+caption+'. '+d.verdict);
  duelAnim(d,d.defense,caption,{tokenId:to.id,text:hit?'💥 Passou':'🛡️ Safou'},!hit);
  renderAll();save();
- if(hit&&duelMode()==='direct')
+ if(hit&&d.phase==='awaitDamage'&&duelMode()==='direct')
+  hostDuelApplyDamage(sender,senderId,{duelId:d.id,localSolo:!!req.localSolo,auto:true},true);}
+
+/* Zeus, terceira batida: dano da arma × Vigor (+ absorção), num clique
+   só, dados em sequência no tabuleiro. Quem clica é o defensor (NPC ou
+   ausente: o mestre), igual à chamada de defesa. */
+function hostDuelSoak(sender,senderId,req,fromGm){
+ const d=duelById(req.duelId);
+ if(!d||d.phase!=='awaitSoak'||!d.attack||!d.defense)return;
+ const from=duelToken(d.fromId),to=duelToken(d.toId);if(!from||!to)return;
+ if(!fromGm&&!req.localSolo&&!isTokenMine(to,sender,senderId))return;
+ if(duelQueueBlock(d))return;
+ const diff=clamp(state.diceCfg.diff||6,2,10);
+ const w=d.weapon||zeusWeaponOf(from);d.weapon=w;
+ const remaining=Math.max(1,Math.round(+d.remaining)||1);
+ const dmgPool=clamp(w.damage+Math.max(0,remaining-1),1,30);
+ const soakSheet=clamp((+((state.sheets[to.id]||{}).attrs||{})['Vigor']||0)+zeusWeaponOf(to).soakBonus,0,30);
+ const soakPool=clamp(req.soakPool!=null&&+req.soakPool>=0?Math.round(+req.soakPool):soakSheet,0,30);
+ const dr=zeusPoolRoll(dmgPool,diff);
+ const sr=soakPool>0?zeusPoolRoll(soakPool,diff):{dice:[],suc:0,botch:false};
+ d.damageRoll={dice:dr.dice,faces:dr.dice.map(()=>10),nat:0,bonus:0,total:dr.suc,suc:dr.suc,
+  label:w.name+' · dano '+dmgPool+'d10 dif '+diff,crit:false,botch:dr.botch,pool:dmgPool,diff,expr:''};
+ d.soak={dice:sr.dice,faces:sr.dice.map(()=>10),nat:0,bonus:0,total:sr.suc,suc:sr.suc,
+  label:'Vigor · '+soakPool+'d10 dif '+diff,crit:false,botch:sr.botch,pool:soakPool,diff,expr:''};
+ const amount=Math.max(0,dr.suc-sr.suc);
+ const captionDmg=from.name+' rola o dano de '+w.name+': '+dr.suc+(dr.suc===1?' sucesso':' sucessos');
+ const captionSoak=to.name+' rola o Vigor: '+sr.suc+(sr.suc===1?' sucesso':' sucessos')+' contra '+dr.suc;
+ if(amount>0){
+  d.damage={dice:dr.dice,faces:dr.dice.map(()=>10),raw:dr.suc,rd:sr.suc,amount,crit:false,
+   label:'Dano '+dr.suc+' − Vigor '+sr.suc+' = '+amount+' na Vitalidade'};
+  d.phase='awaitDamage';
+  d.verdict=captionDmg+'. '+captionSoak+'. '+d.damage.label+'. Vitalidade '+to.hp+' → '+Math.max(0,to.hp-amount)+'.';
+ }else{
+  d.damage=null;d.phase='done';d.applied=0;
+  d.verdict=captionDmg+'. '+captionSoak+'. O Vigor segurou tudo: nenhum dano entrou.';
+ }
+ duelLog(d,'💥 '+d.verdict);
+ duelAnim(d,d.damageRoll,captionDmg,{tokenId:to.id,text:amount>0?'💥 '+amount+' de dano':'🛡️ Vigor segurou'},amount>0,
+  soakPool>0?{roll:d.soak,caption:captionSoak,good:amount===0}:null);
+ if(amount===0)duelRelock(d);
+ renderAll();save();
+ if(amount>0&&duelMode()==='direct')
   hostDuelApplyDamage(sender,senderId,{duelId:d.id,localSolo:!!req.localSolo,auto:true},true);}
 function duelRelock(d){
  if(duelMode()==='arrow')return;
  if(activeDuels().some(q=>q.fromId===d.fromId&&q.toId===d.toId))return;
  const nd={id:uid(),fromId:d.fromId,toId:d.toId,phase:'locked',system:d.system,secret:false,
-  revide:false,by:d.by,t:Date.now()+1,attack:null,defense:null,damage:null,applied:null,verdict:''};
+  revide:false,by:d.by,t:Date.now()+1,attack:null,defense:null,weapon:null,remaining:0,damageRoll:null,soak:null,damage:null,applied:null,verdict:''};
  state.duels.push(nd);state.duels=state.duels.slice(-40);}
 function hostDuelApplyDamage(sender,senderId,req,fromGm){
  const d=duelById(req.duelId);
@@ -2209,6 +2276,7 @@ function hostDuelAction(sender,senderId,req,fromGm){
  if(action==='lock'){hostDuelLock(sender,senderId,req.fromId,req.toId,fromGm,{localSolo:!!req.localSolo});return;}
  if(action==='attack'){hostDuelAttack(sender,senderId,req,fromGm);return;}
  if(action==='defense'){hostDuelDefense(sender,senderId,req,fromGm);return;}
+ if(action==='soak'){hostDuelSoak(sender,senderId,req,fromGm);return;}
  if(action==='apply'){hostDuelApplyDamage(sender,senderId,req,fromGm);return;}
  if(action==='mode'){
   if(!fromGm||!['confirm','direct','arrow'].includes(req.mode))return;
@@ -2241,7 +2309,7 @@ function hostDuelAction(sender,senderId,req,fromGm){
   duelLog(d,'✋ Dano em '+to.name+' cancelado por '+sender+'; nada entrou na ficha.');
   duelRelock(d);renderAll();save();return;}
  if(action==='cancel'){
-  if(!['locked','awaitDefense','awaitDamage','revideOffer'].includes(d.phase))return;
+  if(!['locked','awaitDefense','awaitSoak','awaitDamage','revideOffer'].includes(d.phase))return;
   if(!fromGm&&!req.localSolo&&!mineFrom&&!mineTo)return;
   d.phase='cancelled';
   duelLog(d,'🎯 Disputa '+from.name+' → '+to.name+' cancelada por '+sender+'; nenhuma ficha foi tocada.');
@@ -2274,7 +2342,7 @@ function requestDuelLock(fromId,toId){
 function duelRelevant(){
  const act=activeDuels().slice().sort((a,b)=>a.t-b.t);
  if(!act.length)return null;
- const mineDef=act.find(d=>d.phase==='awaitDefense'&&duelCanDefend(d)&&!duelQueueBlock(d));
+ const mineDef=act.find(d=>['awaitDefense','awaitSoak'].includes(d.phase)&&duelCanDefend(d)&&!duelQueueBlock(d));
  if(mineDef)return mineDef;
  const mineDmg=act.find(d=>d.phase==='awaitDamage'&&(me.role==='gm'||canControlToken(duelToken(d.fromId))));
  if(mineDmg)return mineDmg;
@@ -2290,13 +2358,14 @@ function duelStatusText(d){
  if(d.phase==='locked'){
   if(duelQueueBlock(d)||duelAttackerBusy(d))return 'Na fila: feche a disputa anterior contra '+to.name+' para rolar este ataque.';
   return sys==='tpk'?'Alvo travado. Role o ataque de '+from.name+'; '+to.name+' responde com Reflexos (ou outra Habilidade Inata).':
-   sys==='zeus'?'Alvo travado. Role a parada de ataque de '+from.name+'; '+to.name+' responde com a parada de defesa.':
+   sys==='zeus'?'Alvo travado. Role a parada de ataque de '+from.name+'; '+to.name+' responde com a defesa e, se passar, o dano da arma rola contra o Vigor dele.':
    'Alvo travado. Role o ataque de '+from.name+'; '+to.name+' responde com a rolagem de defesa.';}
  if(d.phase==='awaitDefense'){
   const atkTxt=sys==='zeus'?d.attack.suc+(d.attack.suc===1?' sucesso':' sucessos'):String(d.attack.total);
   const online=duelDefenderOnline(to);
   return 'Ataque de '+from.name+': '+atkTxt+' ('+d.attack.label+'). Aguardando a defesa de '+to.name+
    (online?'. A chamada está na tela do defensor.':to.npc||!tokenOwnerName(to)?' (NPC: o mestre rola a defesa).':' (defensor ausente: o mestre pode rolar por ele ou cancelar).');}
+ if(d.phase==='awaitSoak')return d.verdict||'Passou a defesa. Role o dano da arma contra o Vigor.';
  if(d.phase==='awaitDamage')return d.verdict||'Dano proposto aguardando confirmação.';
  if(d.phase==='revideOffer')return d.verdict||(to.name+' pode revidar.');
  return d.verdict||'';}
@@ -2315,10 +2384,13 @@ function duelCardHtml(d,compact){
     '<p class="small">Custos de Estamina/MP vêm dos campos de Ataque e dano abaixo. Sem veredito até '+esc(to.name)+' defender.</p>';
   }else if(sys==='zeus'){
    const pool=zeusTraitPool(from,'Destreza','Briga');
+   const w=zeusWeaponOf(from);
    controls='<div class="duelRow"><label>Parada <input type="number" data-duel-field="pool" min="1" max="30" value="'+pool+'"></label>'+
-    (me.role==='gm'?'<label><input type="checkbox" data-duel-field="secret"> Secreta</label>':'')+
+    '<label class="grow">Arma <input data-duel-field="weapon" value="'+esc(w.name)+'" style="width:100%"></label>'+
+    '<label>Dano <input type="number" data-duel-field="weaponDamage" min="1" max="15" value="'+w.damage+'">d10</label></div>'+
+    '<div class="duelRow">'+(me.role==='gm'?'<label><input type="checkbox" data-duel-field="secret"> Secreta</label>':'')+
     '<button class="primary grow" data-duel-action="attack">⚔️ Rolar ataque</button></div>'+
-    '<p class="small">Dificuldade '+state.diceCfg.diff+'. Sem veredito até '+esc(to.name)+' defender.</p>';
+    '<p class="small">Dificuldade '+state.diceCfg.diff+'. Sem veredito até '+esc(to.name)+' defender; se passar, o dano da arma rola contra o Vigor dele.</p>';
   }else{
    const sh=altSheetOf(from),c=sh?sanitizeCustom(sh.custom):defaultCustom();
    controls='<div class="duelRow"><label>Expressão <input data-duel-field="expr" value="'+esc(c.dice)+'" size="7"></label>'+
@@ -2355,6 +2427,16 @@ function duelCardHtml(d,compact){
     '<button class="primary duelBig" data-duel-action="defense">🛡️ Rolar defesa'+(byGm?' pelo defensor (mestre)':'')+'</button>';
   }
  }
+ if(d.phase==='awaitSoak'&&duelCanDefend(d)&&!duelQueueBlock(d)){
+   const w=d.weapon||zeusWeaponOf(from);
+   const dmgPool=w.damage+Math.max(0,(d.remaining||1)-1);
+   const soakPool=clamp((+((state.sheets[to.id]||{}).attrs||{})['Vigor']||0)+zeusWeaponOf(to).soakBonus,0,30);
+   const byGm=me.role==='gm'&&duelDefenderOnline(to)&&!canControlToken(to);
+   controls='<div class="duelRow"><span class="grow">💥 '+esc(w.name)+' <b>'+dmgPool+'d10</b> de dano × Vigor de '+esc(to.name)+'</span>'+
+    '<label>Vigor <input type="number" data-duel-field="soakPool" min="0" max="30" value="'+soakPool+'">d10</label></div>'+
+    '<button class="primary duelBig" data-duel-action="soak">💥 Rolar dano × Vigor'+(byGm?' pelo defensor (mestre)':'')+'</button>'+
+    '<p class="small">Um clique: os dados de dano caem no tabuleiro e, em seguida, os de Vigor. Só o que sobrar vira dano para confirmar.</p>';
+ }
  if(d.phase==='awaitDamage'&&(me.role==='gm'||canControlToken(from))){
   controls='<div class="duelRow"><label>Dano <input type="number" data-duel-field="amount" min="0" max="999" value="'+d.damage.amount+'"></label>'+
    '<button class="primary grow" data-duel-action="apply">💥 Aplicar dano</button>'+
@@ -2388,11 +2470,11 @@ function renderDuel(){
  if(mode==='arrow')
   head+='<p class="small">Modo só seta: a ferramenta Atacar marca a seta e o dano continua manual, como antes.</p>';
  else if(!d)
-  head+='<p class="small">Use a ferramenta ⚔️ Atacar: toque no atacante e depois no alvo para travar. O atacante rola, o defensor responde na tela dele e o dano só entra ao confirmar.</p>';
+  head+='<p class="small">Use a ferramenta ⚔️ Atacar: toque no atacante e depois no alvo para travar. O atacante rola, o defensor responde na tela dele'+(systemOf()==='zeus'?', o dano da arma rola contra o Vigor':'')+' e o dano só entra ao confirmar.</p>';
  const queue=activeDuels().filter(q=>!d||q.id!==d.id);
  const queueHtml=queue.length?'<p class="small">Na mesa: '+queue.map(q=>{
    const f=duelToken(q.fromId),t=duelToken(q.toId);
-   return f&&t?escapeHtml(f.name)+' → '+escapeHtml(t.name)+' ('+({locked:'travado',awaitDefense:'aguardando defesa',awaitDamage:'aguardando dano',revideOffer:'revide'}[q.phase]||q.phase)+')':'';}).filter(Boolean).join(' · ')+'</p>':'';
+   return f&&t?escapeHtml(f.name)+' → '+escapeHtml(t.name)+' ('+({locked:'travado',awaitDefense:'aguardando defesa',awaitSoak:'dano × Vigor',awaitDamage:'aguardando dano',revideOffer:'revide'}[q.phase]||q.phase)+')':'';}).filter(Boolean).join(' · ')+'</p>':'';
  if(box)box.innerHTML=head+(d?duelCardHtml(d,false):'')+queueHtml;
  const modeSel=$('#duelModeSel');
  if(modeSel)modeSel.onchange=()=>duelRequest({action:'mode',mode:modeSel.value});
@@ -2400,7 +2482,7 @@ function renderDuel(){
  let showCall=false;
  if(d&&mode!=='arrow'){
   const from=duelToken(d.fromId),to=duelToken(d.toId);
-  showCall=(d.phase==='awaitDefense'&&duelCanDefend(d)&&!duelQueueBlock(d))||
+   showCall=(['awaitDefense','awaitSoak'].includes(d.phase)&&duelCanDefend(d)&&!duelQueueBlock(d))||
    (d.phase==='awaitDamage'&&(me.role==='gm'||canControlToken(from)))||
    (d.phase==='revideOffer'&&(me.role==='gm'||canControlToken(to)));
  }
@@ -2420,7 +2502,8 @@ document.addEventListener('click',e=>{
  const localSolo=me.role!=='gm'&&!(hostConn&&hostConn.open)&&!gmPresent();
  if(action==='attack'){
   duelRequest({action:'attack',duelId,localSolo,
-   extra:+field('extra')||0,pool:+field('pool')||0,expr:field('expr'),bonus:+field('bonus')||0,
+    extra:+field('extra')||0,pool:+field('pool')||0,expr:field('expr'),bonus:+field('bonus')||0,
+    weapon:field('weapon'),weaponDamage:+field('weaponDamage')||0,
    secret:!!field('secret'),
    costEst:typeof altDiceVal==='function'?altDiceVal('tpkCostEst',0):0,
    costMp:typeof altDiceVal==='function'?altDiceVal('tpkCostMp',0):0});
@@ -2428,6 +2511,8 @@ document.addEventListener('click',e=>{
   duelRequest({action:'defense',duelId,localSolo,
    defenseKind:field('defenseKind'),shield:field('shield'),
    extra:+field('extra')||0,pool:+field('pool')||0,expr:field('expr'),bonus:+field('bonus')||0});
+ }else if(action==='soak'){
+   duelRequest({action:'soak',duelId,localSolo,soakPool:field('soakPool')!=null?+field('soakPool'):undefined});
  }else if(action==='apply'){
   duelRequest({action:'apply',duelId,localSolo,amount:+field('amount')||0});
  }else if(action==='cancelDamage'){
@@ -2466,7 +2551,9 @@ function sanitizeCreation(raw,legacy){
 function sanitizeSheet(sh,name){
  const legacy=!(sh&&sh.creation);
  const out={name:str(sh&&sh.name||name||'',60),concept:str(sh&&sh.concept||'',120),attrs:{},skills:{},virtues:{},
-  will:num(sh&&sh.will,5,0,10),notes:str(sh&&sh.notes||'',4000),creation:sanitizeCreation(sh&&sh.creation,legacy),tpk:sanitizeTpk(sh&&sh.tpk),custom:sanitizeCustom(sh&&sh.custom)};
+  will:num(sh&&sh.will,5,0,10),notes:str(sh&&sh.notes||'',4000),
+  zeus:{weapon:str(sh&&sh.zeus&&sh.zeus.weapon||'Arma',60)||'Arma',damage:Math.round(num(sh&&sh.zeus&&sh.zeus.damage,4,1,15)),soakBonus:Math.round(num(sh&&sh.zeus&&sh.zeus.soakBonus,0,0,10))},
+  creation:sanitizeCreation(sh&&sh.creation,legacy),tpk:sanitizeTpk(sh&&sh.tpk),custom:sanitizeCustom(sh&&sh.custom)};
  ATTRS.forEach(k=>out.attrs[k]=num(sh&&sh.attrs&&sh.attrs[k],legacy?2:1,0,10));
  SKILLS.forEach(k=>out.skills[k]=num(sh&&sh.skills&&sh.skills[k],0,0,10));
  VIRTUES.forEach(k=>out.virtues[k]=num(sh&&sh.virtues&&sh.virtues[k],legacy?3:1,0,10));
@@ -3946,7 +4033,7 @@ function renderGmNotes(){
 /* ---------- tokens & ficha ---------- */
 function blankSheet(name,concept,creation=false){const a={},s={},v={};
  ATTRS.forEach(k=>a[k]=creation?1:2);SKILLS.forEach(k=>s[k]=0);VIRTUES.forEach(k=>v[k]=creation?1:3);
- return {name,concept:concept||'',attrs:a,skills:s,virtues:v,will:creation?1:5,notes:'',creation:defaultCreation(!creation),tpk:defaultTpk(!creation),custom:defaultCustom(!creation)};}
+ return {name,concept:concept||'',attrs:a,skills:s,virtues:v,will:creation?1:5,notes:'',zeus:{weapon:'Arma',damage:4,soakBonus:0},creation:defaultCreation(!creation),tpk:defaultTpk(!creation),custom:defaultCustom(!creation)};}
 function addPreset(i,x,y,silent){
  const p=PRESETS[i];const id=uid();
  state.tokens.push({id,name:p.name,img:p.img,x:x??(300+Math.random()*500),y:y??(300+Math.random()*200),hp:p.hp,max:p.hp,npc:p.npc,hidden:false});
@@ -3975,6 +4062,8 @@ function renderSheet(){
    ?(me.role==='gm'?'Mestre: troque ou remova a imagem deste token. O jogador dono também pode trocar a dele.':'Sua imagem: escolha do aparelho, recorte circular automático, compressão e sincronização para todos.')
    :'🔒 Só o dono deste personagem ou o mestre pode trocar a imagem.';
  ['#sheetName','#sheetConcept','#sheetHp','#sheetHpMax','#sheetWill','#sheetNotes'].forEach(id=>{$(id).disabled=!canEdit;});
+ const zw=sh&&sh.zeus?sh.zeus:{weapon:'Arma',damage:4,soakBonus:0};
+ [['#zeusWeapon',zw.weapon],['#zeusWeaponDamage',zw.damage],['#zeusSoakBonus',zw.soakBonus]].forEach(([id,v])=>{const el=$(id);if(el){if(document.activeElement!==el)el.value=v;el.disabled=!canEdit;}});
  $('#btnRollSheet').disabled=!canEdit;
  const ownerInput=$('#sheetOwner');if(ownerInput&&document.activeElement!==ownerInput)ownerInput.value=t?tokenOwnerName(t):'';
  $('#sheetLockTxt').textContent=!t?'':me.role==='gm'
@@ -4410,6 +4499,9 @@ bindSheet('#sheetHp',(t,sh,v)=>t.hp=+v||0);
 bindSheet('#sheetHpMax',(t,sh,v)=>{if(me.role==='gm'||sh.creation.free)t.max=clamp(+v||1,1,999);});
 bindSheet('#sheetWill',(t,sh,v)=>{const max=sh.creation.free||me.role==='gm'?10:(sh.virtues['Coragem']||1);sh.will=clamp(+v||0,0,max);});
 bindSheet('#sheetNotes',(t,sh,v)=>sh.notes=v);
+bindSheet('#zeusWeapon',(t,sh,v)=>{sh.zeus=sh.zeus||{weapon:'Arma',damage:4,soakBonus:0};sh.zeus.weapon=str(v,60);});
+bindSheet('#zeusWeaponDamage',(t,sh,v)=>{sh.zeus=sh.zeus||{weapon:'Arma',damage:4,soakBonus:0};sh.zeus.damage=clamp(Math.round(+v)||4,1,15);});
+bindSheet('#zeusSoakBonus',(t,sh,v)=>{sh.zeus=sh.zeus||{weapon:'Arma',damage:4,soakBonus:0};sh.zeus.soakBonus=clamp(Math.round(+v)||0,0,10);});
 $('#sheetHp').addEventListener('change',e=>{
  const t=state.tokens.find(q=>q.id===e.target.dataset.token);if(!t)return;
  const prev=+e.target.dataset.prev||0,now=t.hp;
