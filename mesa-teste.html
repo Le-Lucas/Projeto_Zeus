@@ -2028,15 +2028,18 @@ function hostDuelLock(sender,senderId,fromId,toId,fromGm,opts={}){
  fx('select');
  renderAll();save();
  return d;}
-function zeusPoolRoll(pool,diff){
+function zeusPoolRoll(pool,diff,opts={}){
  const cfg=state.diceCfg;let dice=[],extra=pool;
  while(extra>0&&dice.length<90){const batch=[];
   for(let i=0;i<extra;i++)batch.push(1+Math.floor(Math.random()*10));
   dice.push(...batch);extra=cfg.explode?batch.filter(v=>v===10).length:0;}
  const ones=dice.filter(v=>v===1).length;
  const rawSuc=dice.filter(v=>v>=diff).length;
- let suc=rawSuc;if(cfg.cancel)suc=Math.max(0,suc-ones);
- return {dice,suc,botch:cfg.botch&&rawSuc===0&&ones>0};}
+ /* Dano e Vigor: 1 não anula sucesso (decisão de Leandro, 22/12/2026).
+    Ataque/defesa e parada comum seguem a configuração da sala. */
+ const cancelOnes=cfg.cancel&&opts.cancelOnes!==false;
+ let suc=rawSuc;if(cancelOnes)suc=Math.max(0,suc-ones);
+ return {dice,suc,botch:cancelOnes&&cfg.botch&&rawSuc===0&&ones>0};}
 function zeusWeaponOf(t){const sh=t?state.sheets[t.id]:null;const z=sh&&sh.zeus?sh.zeus:{};
  return {name:str(z.weapon||'Arma',60)||'Arma',damage:clamp(Math.round(+z.damage)||4,1,15),
   soakBonus:clamp(Math.round(+z.soakBonus)||0,0,10)};}
@@ -2213,8 +2216,8 @@ function hostDuelSoak(sender,senderId,req,fromGm){
  const dmgPool=clamp(w.damage+Math.max(0,remaining-1),1,30);
  const soakSheet=clamp((+((state.sheets[to.id]||{}).attrs||{})['Vigor']||0)+zeusWeaponOf(to).soakBonus,0,30);
  const soakPool=clamp(req.soakPool!=null&&+req.soakPool>=0?Math.round(+req.soakPool):soakSheet,0,30);
- const dr=zeusPoolRoll(dmgPool,diff);
- const sr=soakPool>0?zeusPoolRoll(soakPool,diff):{dice:[],suc:0,botch:false};
+ const dr=zeusPoolRoll(dmgPool,diff,{cancelOnes:false});
+ const sr=soakPool>0?zeusPoolRoll(soakPool,diff,{cancelOnes:false}):{dice:[],suc:0,botch:false};
  d.damageRoll={dice:dr.dice,faces:dr.dice.map(()=>10),nat:0,bonus:0,total:dr.suc,suc:dr.suc,
   label:w.name+' · dano '+dmgPool+'d10 dif '+diff,crit:false,botch:dr.botch,pool:dmgPool,diff,expr:''};
  d.soak={dice:sr.dice,faces:sr.dice.map(()=>10),nat:0,bonus:0,total:sr.suc,suc:sr.suc,
@@ -2435,7 +2438,7 @@ function duelCardHtml(d,compact){
    controls='<div class="duelRow"><span class="grow">💥 '+esc(w.name)+' <b>'+dmgPool+'d10</b> de dano × Vigor de '+esc(to.name)+'</span>'+
     '<label>Vigor <input type="number" data-duel-field="soakPool" min="0" max="30" value="'+soakPool+'">d10</label></div>'+
     '<button class="primary duelBig" data-duel-action="soak">💥 Rolar dano × Vigor'+(byGm?' pelo defensor (mestre)':'')+'</button>'+
-    '<p class="small">Um clique: os dados de dano caem no tabuleiro e, em seguida, os de Vigor. Só o que sobrar vira dano para confirmar.</p>';
+    '<p class="small">Um clique: os dados de dano caem no tabuleiro e, em seguida, os de Vigor. 1 no dano e no Vigor não anula sucesso. Só o que sobrar vira dano para confirmar.</p>';
  }
  if(d.phase==='awaitDamage'&&(me.role==='gm'||canControlToken(from))){
   controls='<div class="duelRow"><label>Dano <input type="number" data-duel-field="amount" min="0" max="999" value="'+d.damage.amount+'"></label>'+
